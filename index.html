@@ -383,7 +383,7 @@
       display: grid;
       gap: 2px;
       transform: translate(-50%, -50%);
-      opacity: 0.94;
+      opacity: 0.96;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
     }
 
@@ -745,6 +745,7 @@
 
     /* ================= BLOCK BLAST (плавное растворение) ================= */
     const BB_SIZE = 8;
+    const BB_GAP = 2;
     const BB_SHAPES = [
       [[1]],
       [[1, 1]], [[1], [1]],
@@ -772,6 +773,11 @@
         bbGridEl.appendChild(el);
         bbCells.push(el);
       }
+    }
+
+    function getBBCellSize() {
+      const rect = bbGridEl.getBoundingClientRect();
+      return (rect.width - BB_GAP * (BB_SIZE - 1)) / BB_SIZE;
     }
 
     function randomBBPiece() {
@@ -867,10 +873,14 @@
 
     function getDropCell(clientX, clientY, matrix) {
       const rect = bbGridEl.getBoundingClientRect();
-      const cellW = rect.width / BB_SIZE;
-      const cellH = rect.height / BB_SIZE;
-      const c0 = Math.round((clientX - rect.left) / cellW - matrix[0].length / 2);
-      const r0 = Math.round((clientY - rect.top) / cellH - matrix.length / 2);
+      const cellSize = getBBCellSize();
+      const step = cellSize + BB_GAP;
+      const pieceW = matrix[0].length * cellSize + (matrix[0].length - 1) * BB_GAP;
+      const pieceH = matrix.length * cellSize + (matrix.length - 1) * BB_GAP;
+      const left = clientX - pieceW / 2;
+      const top = clientY - pieceH / 2;
+      const c0 = Math.round((left - rect.left) / step);
+      const r0 = Math.round((top - rect.top) / step);
       return { r0, c0 };
     }
 
@@ -880,17 +890,19 @@
       if (!piece) return;
       e.preventDefault();
 
+      const cellSize = Math.max(18, Math.round(getBBCellSize()));
       const ghost = document.createElement("div");
       ghost.className = "bb-drag-ghost";
-      ghost.style.gridTemplateColumns = `repeat(${piece.matrix[0].length}, 28px)`;
+      ghost.style.gridTemplateColumns = `repeat(${piece.matrix[0].length}, ${cellSize}px)`;
       piece.matrix.forEach(row => row.forEach(v => {
         const d = document.createElement("div");
-        d.style.width = "28px";
-        d.style.height = "28px";
-        d.style.borderRadius = "5px";
+        d.style.width = `${cellSize}px`;
+        d.style.height = `${cellSize}px`;
+        d.style.borderRadius = "4px";
         if (v) {
           d.style.background = piece.color;
           d.style.border = "1px solid rgba(255,255,255,0.35)";
+          d.style.boxShadow = `0 0 ${Math.round(8 * theme.glow)}px ${piece.color}88`;
         }
         ghost.appendChild(d);
       }));
