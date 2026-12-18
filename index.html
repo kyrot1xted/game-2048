@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Arcade — 2048 & Tetris</title>
+  <title>2048 — Neon Edition</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -27,13 +27,13 @@
 
     html, body {
       width: 100%;
-      height: 100dvh;
-      overflow: hidden;
+      max-width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
       overscroll-behavior: none;
     }
 
     body {
-      min-height: 100dvh;
       background:
         radial-gradient(circle at 20% 10%, rgba(var(--accent-rgb), 0.16), transparent 45%),
         radial-gradient(circle at 80% 90%, rgba(var(--accent-rgb), 0.12), transparent 45%),
@@ -43,58 +43,27 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 14px;
-      touch-action: none;
+      padding: 16px;
     }
 
     .app {
       width: 100%;
-      max-width: 440px;
-      max-height: 100dvh;
+      max-width: 420px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
       position: relative;
-    }
-
-    .mode-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: rgba(16, 20, 36, 0.85);
-      padding: 5px;
-      border-radius: 12px;
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
-    }
-
-    .mode-btn {
-      padding: 8px 10px;
-      border-radius: 9px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active {
-      background: rgba(var(--accent-rgb), 0.22);
-      color: #fff;
-      border-color: var(--accent);
-      box-shadow: 0 0 calc(12px * var(--glow-mult)) rgba(var(--accent-rgb), 0.45);
     }
 
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
 
     .title {
-      font-size: 32px;
+      font-size: 38px;
       font-weight: 900;
       letter-spacing: -0.5px;
       line-height: 1;
@@ -113,8 +82,8 @@
       background: var(--panel);
       border: 1px solid rgba(var(--accent-rgb), 0.35);
       border-radius: 12px;
-      padding: 6px 12px;
-      min-width: 74px;
+      padding: 7px 14px;
+      min-width: 78px;
       text-align: center;
       box-shadow: 0 0 calc(14px * var(--glow-mult)) rgba(var(--accent-rgb), 0.15);
     }
@@ -128,7 +97,7 @@
     }
 
     .score-value {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 800;
       color: #fff;
       margin-top: 2px;
@@ -145,7 +114,7 @@
       color: var(--text);
       border: 1px solid rgba(var(--accent-rgb), 0.4);
       border-radius: 10px;
-      padding: 9px 10px;
+      padding: 10px 12px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -174,8 +143,8 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: 280px;
-      background: rgba(16, 20, 36, 0.97);
+      width: min(280px, 100%);
+      background: rgba(16, 20, 36, 0.98);
       backdrop-filter: blur(12px);
       border: 1px solid rgba(var(--accent-rgb), 0.5);
       border-radius: 14px;
@@ -269,17 +238,6 @@
       color: #fff;
     }
 
-    .game-view {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .game-view.active {
-      display: flex;
-    }
-
-    /* 2048 */
     .board-wrap {
       position: relative;
       width: 100%;
@@ -358,987 +316,11 @@
       100% { background-position: 0% 50%; }
     }
 
-    /* Tetris Lite */
-    .tetris-wrap {
-      position: relative;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: var(--board);
-      border-radius: 16px;
-      padding: 10px;
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
-      box-shadow:
-        inset 0 0 24px rgba(0, 0, 0, 0.5),
-        0 0 calc(28px * var(--glow-mult)) rgba(var(--accent-rgb), 0.22);
-      touch-action: none;
-      overscroll-behavior: none;
-    }
-
-    canvas#tetrisCanvas {
-      display: block;
-      border-radius: 10px;
-      background: #0b0e1a;
-      max-height: 54dvh;
-      width: auto;
-    }
-
-    .tetris-pad {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .pad-btn {
-      padding: 10px 6px;
-      font-size: 16px;
-      font-weight: 800;
-    }
-
     .overlay {
       position: absolute;
       inset: 0;
       border-radius: 16px;
       background: rgba(11, 13, 23, 0.88);
-      backdrop-filter: blur(6px);
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      z-index: 20;
-      text-align: center;
-      padding: 20px;
-    }
-
-    .overlay.show {
-      display: flex;
-    }
-
-    .overlay h2 {
-      font-size: 28px;
-      text-shadow: 0 0 calc(16px * var(--glow-mult)) rgba(var(--accent-rgb), 0.9);
-    }
-
-    .overlay-btns {
-      display: flex;
-      gap: 10px;
-    }
-
-    .hint {
-      text-align: center;
-      font-size: 12px;
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <div class="mode-switch">
-      <button class="mode-btn active" data-mode="2048">2048</button>
-      <button class="mode-btn" data-mode="tetris">Тетрис-лайт</button>
-    </div>
-
-    <div class="header">
-      <div class="title" id="modeTitle">2048</div>
-      <div class="scores">
-        <div class="score-box">
-          <div class="score-label">Очки</div>
-          <div class="score-value" id="score">0</div>
-        </div>
-        <div class="score-box">
-          <div class="score-label">Рекорд</div>
-          <div class="score-value" id="best">0</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="controls">
-      <button id="newBtn">Новая игра</button>
-      <button id="undoBtn" disabled>Назад</button>
-      <button id="colorBtn">Цвет</button>
-
-      <div class="theme-menu" id="themeMenu">
-        <div>
-          <div class="menu-section-title">Цвет сияния</div>
-          <div class="preset-grid" id="presetGrid"></div>
-        </div>
-        <div class="custom-color-row">
-          <span>Свой цвет</span>
-          <input type="color" id="customColor" value="#a855f7" />
-        </div>
-        <div>
-          <div class="menu-section-title">Интенсивность сияния</div>
-          <div class="pill-row" id="glowRow">
-            <button class="pill-btn" data-glow="0">Выкл</button>
-            <button class="pill-btn active" data-glow="1">Обычное</button>
-            <button class="pill-btn" data-glow="1.8">Ультра</button>
-          </div>
-        </div>
-        <div>
-          <div class="menu-section-title">Стиль плиток (2048)</div>
-          <div class="pill-row" id="styleRow">
-            <button class="pill-btn active" data-style="colorful">Разноцветные</button>
-            <button class="pill-btn" data-style="mono">В тон темы</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 2048 VIEW -->
-    <div class="game-view active" id="view2048">
-      <div class="board-wrap" id="boardWrap">
-        <div class="grid-bg" id="gridBg"></div>
-        <div class="tile-layer" id="tileLayer"></div>
-        <div class="overlay" id="overlay2048">
-          <h2 id="overlayTitle2048">Игра окончена</h2>
-          <div class="overlay-btns">
-            <button id="continueBtn2048" style="display:none;">Дальше</button>
-            <button id="retryBtn2048">Заново</button>
-          </div>
-        </div>
-      </div>
-      <div class="hint">Стрелки / WASD или свайпы по полю</div>
-    </div>
-
-    <!-- TETRIS LITE VIEW -->
-    <div class="game-view" id="viewTetris">
-      <div class="tetris-wrap" id="tetrisWrap">
-        <canvas id="tetrisCanvas" width="240" height="440"></canvas>
-        <div class="overlay" id="overlayTetris">
-          <h2>Игра окончена</h2>
-          <div class="overlay-btns">
-            <button id="retryBtnTetris">Заново</button>
-          </div>
-        </div>
-      </div>
-      <div class="tetris-pad">
-        <button class="pad-btn" id="tLeft">←</button>
-        <button class="pad-btn" id="tRotate">↻</button>
-        <button class="pad-btn" id="tDown">↓</button>
-        <button class="pad-btn" id="tRight">→</button>
-      </div>
-      <div class="hint">Тап — поворот, свайпы — сдвиг/сброс, пауза — «Назад»</div>
-    </div>
-  </div>
-
-  <script>
-    const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      tg.disableVerticalSwipes?.();
-    }
-
-    const STORAGE_MODE = "neon_arcade_mode_v1";
-    const STORAGE_THEME = "neon2048_theme_v2";
-    const STORAGE_2048_STATE = "neon2048_state_v2";
-    const STORAGE_2048_BEST = "neon2048_best_v2";
-    const STORAGE_TETRIS_BEST = "neon_tetris_best_v1";
-
-    let currentMode = localStorage.getItem(STORAGE_MODE) === "tetris" ? "tetris" : "2048";
-
-    const scoreEl = document.getElementById("score");
-    const bestEl = document.getElementById("best");
-    const modeTitle = document.getElementById("modeTitle");
-    const undoBtn = document.getElementById("undoBtn");
-    const view2048 = document.getElementById("view2048");
-    const viewTetris = document.getElementById("viewTetris");
-
-    const PRESETS = [
-      { id: "purple", name: "Фиолет", hex: "#a855f7" },
-      { id: "red", name: "Красный", hex: "#ef4444" },
-      { id: "blue", name: "Синий", hex: "#38bdf8" },
-      { id: "emerald", name: "Изумруд", hex: "#10b981" },
-      { id: "gold", name: "Золотой", hex: "#f59e0b" },
-      { id: "pink", name: "Розовый", hex: "#ec4899" }
-    ];
-
-    let theme = { accent: "#a855f7", glow: 1, style: "colorful" };
-    const presetGrid = document.getElementById("presetGrid");
-    const customColor = document.getElementById("customColor");
-    const themeMenu = document.getElementById("themeMenu");
-
-    function hexToRgb(hex) {
-      const clean = hex.replace("#", "");
-      const num = parseInt(clean, 16);
-      return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
-    }
-
-    function applyTheme() {
-      const root = document.documentElement;
-      root.style.setProperty("--accent", theme.accent);
-      root.style.setProperty("--accent-rgb", hexToRgb(theme.accent));
-      root.style.setProperty("--glow-mult", String(theme.glow));
-      customColor.value = theme.accent;
-
-      document.querySelectorAll(".preset-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.hex.toLowerCase() === theme.accent.toLowerCase());
-      });
-      document.querySelectorAll("#glowRow .pill-btn").forEach(btn => {
-        btn.classList.toggle("active", Number(btn.dataset.glow) === Number(theme.glow));
-      });
-      document.querySelectorAll("#styleRow .pill-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.style === theme.style);
-      });
-
-      render2048();
-      drawTetris();
-    }
-
-    function loadTheme() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_THEME));
-        if (saved && saved.accent) theme = { ...theme, ...saved };
-      } catch {}
-      applyTheme();
-    }
-
-    function saveTheme() {
-      localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
-    }
-
-    PRESETS.forEach(p => {
-      const btn = document.createElement("button");
-      btn.className = "preset-btn";
-      btn.dataset.hex = p.hex;
-      btn.innerHTML = `<span class="dot" style="background:${p.hex};box-shadow:0 0 8px ${p.hex}"></span>${p.name}`;
-      btn.onclick = () => { theme.accent = p.hex; saveTheme(); applyTheme(); };
-      presetGrid.appendChild(btn);
-    });
-
-    customColor.addEventListener("input", e => { theme.accent = e.target.value; saveTheme(); applyTheme(); });
-    document.querySelectorAll("#glowRow .pill-btn").forEach(btn => {
-      btn.onclick = () => { theme.glow = Number(btn.dataset.glow); saveTheme(); applyTheme(); };
-    });
-    document.querySelectorAll("#styleRow .pill-btn").forEach(btn => {
-      btn.onclick = () => { theme.style = btn.dataset.style; saveTheme(); applyTheme(); };
-    });
-
-    document.getElementById("colorBtn").onclick = e => { e.stopPropagation(); themeMenu.classList.toggle("open"); };
-    themeMenu.onclick = e => e.stopPropagation();
-    document.addEventListener("click", () => themeMenu.classList.remove("open"));
-
-    /* ================= 2048 ================= */
-    const SIZE = 4;
-    const COLORFUL_PALETTE = {
-      2: "#334155", 4: "#0d9488", 8: "#f97316", 16: "#ef4444",
-      32: "#e11d48", 64: "#9333ea", 128: "#7c3aed", 256: "#d946ef",
-      512: "#2563eb", 1024: "#10b981", 2048: "#f59e0b"
-    };
-    const gridBg = document.getElementById("gridBg");
-    const tileLayer = document.getElementById("tileLayer");
-    const overlay2048 = document.getElementById("overlay2048");
-    const overlayTitle2048 = document.getElementById("overlayTitle2048");
-    const continueBtn2048 = document.getElementById("continueBtn2048");
-
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      const c = document.createElement("div");
-      c.className = "cell";
-      gridBg.appendChild(c);
-    }
-
-    let b2048 = [], s2048 = 0, best2048 = Number(localStorage.getItem(STORAGE_2048_BEST) || 0);
-    let prev2048 = null, won2048 = false, keep2048 = false, lastNewKey = null, mergedKeys = new Set();
-
-    function empty2048() { return Array.from({ length: SIZE }, () => Array(SIZE).fill(0)); }
-    function clone2048(b) { return b.map(r => r.slice()); }
-
-    function addRandom2048() {
-      const empties = [];
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (b2048[r][c] === 0) empties.push([r, c]);
-      if (!empties.length) return;
-      const [r, c] = empties[Math.floor(Math.random() * empties.length)];
-      b2048[r][c] = Math.random() < 0.9 ? 2 : 4;
-      lastNewKey = `${r},${c}`;
-    }
-
-    function save2048() {
-      localStorage.setItem(STORAGE_2048_STATE, JSON.stringify({ board: b2048, score: s2048, won: won2048, keepPlaying: keep2048 }));
-      if (s2048 > best2048) { best2048 = s2048; localStorage.setItem(STORAGE_2048_BEST, String(best2048)); }
-    }
-
-    function load2048() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_2048_STATE));
-        if (saved && Array.isArray(saved.board) && saved.board.length === SIZE) {
-          b2048 = saved.board; s2048 = saved.score || 0; won2048 = !!saved.won; keep2048 = !!saved.keepPlaying;
-          return true;
-        }
-      } catch {}
-      return false;
-    }
-
-    function newGame2048() {
-      b2048 = empty2048(); s2048 = 0; prev2048 = null; won2048 = false; keep2048 = false;
-      lastNewKey = null; mergedKeys.clear();
-      overlay2048.classList.remove("show");
-      addRandom2048(); addRandom2048();
-      save2048(); syncHeader(); render2048();
-    }
-
-    function slideLine(line) {
-      const filtered = line.filter(v => v !== 0);
-      const result = [], mergedIdx = [];
-      let gained = 0;
-      for (let i = 0; i < filtered.length; i++) {
-        if (filtered[i] === filtered[i + 1]) {
-          const val = filtered[i] * 2;
-          result.push(val); mergedIdx.push(result.length - 1); gained += val; i++;
-        } else result.push(filtered[i]);
-      }
-      while (result.length < SIZE) result.push(0);
-      return { result, gained, mergedIdx };
-    }
-
-    function isGameOver2048() {
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-        if (b2048[r][c] === 0) return false;
-        if (c < SIZE - 1 && b2048[r][c] === b2048[r][c + 1]) return false;
-        if (r < SIZE - 1 && b2048[r][c] === b2048[r + 1][c]) return false;
-      }
-      return true;
-    }
-
-    function move2048(dir) {
-      if (overlay2048.classList.contains("show")) return;
-      const snap = { board: clone2048(b2048), score: s2048, won: won2048, keepPlaying: keep2048 };
-      let changed = false, totalGain = 0;
-      mergedKeys.clear(); lastNewKey = null;
-
-      for (let i = 0; i < SIZE; i++) {
-        const line = [];
-        for (let j = 0; j < SIZE; j++) {
-          if (dir === "left") line.push(b2048[i][j]);
-          if (dir === "right") line.push(b2048[i][SIZE - 1 - j]);
-          if (dir === "up") line.push(b2048[j][i]);
-          if (dir === "down") line.push(b2048[SIZE - 1 - j][i]);
-        }
-        const { result, gained, mergedIdx } = slideLine(line);
-        totalGain += gained;
-        for (let j = 0; j < SIZE; j++) {
-          let r = i, c = j;
-          if (dir === "right") c = SIZE - 1 - j;
-          if (dir === "up") { r = j; c = i; }
-          if (dir === "down") { r = SIZE - 1 - j; c = i; }
-          if (b2048[r][c] !== result[j]) changed = true;
-          b2048[r][c] = result[j];
-          if (mergedIdx.includes(j)) mergedKeys.add(`${r},${c}`);
-        }
-      }
-      if (!changed) return;
-
-      prev2048 = snap; s2048 += totalGain; addRandom2048();
-
-      if (!won2048 && !keep2048 && b2048.some(row => row.includes(2048))) {
-        won2048 = true;
-        overlayTitle2048.textContent = "Победа! 2048 🎉";
-        continueBtn2048.style.display = "inline-block";
-        overlay2048.classList.add("show");
-      } else if (isGameOver2048()) {
-        overlayTitle2048.textContent = "Игра окончена";
-        continueBtn2048.style.display = "none";
-        overlay2048.classList.add("show");
-      }
-      save2048(); syncHeader(); render2048();
-    }
-
-    function getTileStyle(val) {
-      const rgb = hexToRgb(theme.accent);
-      if (theme.style === "mono") {
-        const level = Math.min(Math.log2(val), 12);
-        const alpha = Math.min(0.22 + level * 0.068, 0.96);
-        return { bg: `rgba(${rgb}, ${alpha})`, shadow: `0 0 ${Math.round((8 + level * 1.6) * theme.glow)}px rgba(${rgb}, 0.65)` };
-      }
-      if (val >= 4096) {
-        return {
-          bg: "linear-gradient(135deg, #a855f7, #ec4899, #ef4444, #3b82f6)",
-          size: "200% 200%", anim: "neonShift 2.5s linear infinite",
-          shadow: `0 0 ${Math.round(24 * theme.glow)}px rgba(236, 72, 153, 0.75)`
-        };
-      }
-      const color = COLORFUL_PALETTE[val] || "#a855f7";
-      return { bg: color, shadow: `0 0 ${Math.round((val >= 128 ? 18 : 11) * theme.glow)}px rgba(${hexToRgb(color)}, 0.55)` };
-    }
-
-    function render2048() {
-      if (!tileLayer) return;
-      tileLayer.innerHTML = "";
-      const gap = 10;
-      const layerW = tileLayer.clientWidth || 380;
-      const cellSize = (layerW - gap * (SIZE - 1)) / SIZE;
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-        const val = b2048[r]?.[c];
-        if (!val) continue;
-        const tile = document.createElement("div");
-        const key = `${r},${c}`;
-        tile.className = "tile" + (key === lastNewKey ? " new" : "") + (mergedKeys.has(key) ? " merged" : "");
-        tile.style.width = `${cellSize}px`;
-        tile.style.height = `${cellSize}px`;
-        tile.style.transform = `translate(${c * (cellSize + gap)}px, ${r * (cellSize + gap)}px)`;
-        tile.style.fontSize = String(val).length <= 2 ? "28px" : String(val).length === 3 ? "24px" : "20px";
-        const inner = document.createElement("div");
-        inner.className = "tile-inner";
-        inner.textContent = val;
-        const st = getTileStyle(val);
-        inner.style.background = st.bg;
-        inner.style.boxShadow = st.shadow;
-        if (st.size) inner.style.backgroundSize = st.size;
-        if (st.anim) inner.style.animation = st.anim;
-        tile.appendChild(inner);
-        tileLayer.appendChild(tile);
-      }
-    }
-
-    const boardWrap = document.getElementById("boardWrap");
-    let sx2048 = 0, sy2048 = 0;
-    boardWrap.addEventListener("touchstart", e => { sx2048 = e.touches[0].clientX; sy2048 = e.touches[0].clientY; }, { passive: true });
-    boardWrap.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
-    boardWrap.addEventListener("touchend", e => {
-      const dx = e.changedTouches[0].clientX - sx2048, dy = e.changedTouches[0].clientY - sy2048;
-      if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
-      move2048(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
-    }, { passive: true });
-
-    continueBtn2048.onclick = () => { keep2048 = true; overlay2048.classList.remove("show"); save2048(); };
-    document.getElementById("retryBtn2048").onclick = newGame2048;
-
-    /* ================= TETRIS LITE ================= */
-    const COLS = 10, ROWS = 20, BLOCK = 24;
-    const canvas = document.getElementById("tetrisCanvas");
-    const ctx = canvas.getContext("2d");
-    const overlayTetris = document.getElementById("overlayTetris");
-
-    const SHAPES = [
-      [[1, 1, 1, 1]],
-      [[1, 1], [1, 1]],
-      [[0, 1, 0], [1, 1, 1]],
-      [[1, 0, 0], [1, 1, 1]],
-      [[0, 0, 1], [1, 1, 1]],
-      [[1, 1, 0], [0, 1, 1]],
-      [[0, 1, 1], [1, 1, 0]]
-    ];
-    const PIECE_COLORS = ["#38bdf8", "#f59e0b", "#a855f7", "#3b82f6", "#f97316", "#10b981", "#ef4444"];
-
-    let tGrid = [], tScore = 0, tBest = Number(localStorage.getItem(STORAGE_TETRIS_BEST) || 0);
-    let tPiece = null, tPaused = false, tOver = false, tTimer = null;
-
-    function createTetrisGrid() { return Array.from({ length: ROWS }, () => Array(COLS).fill(0)); }
-
-    function spawnPiece() {
-      const idx = Math.floor(Math.random() * SHAPES.length);
-      const matrix = SHAPES[idx].map(r => r.slice());
-      tPiece = { matrix, color: PIECE_COLORS[idx], x: Math.floor((COLS - matrix[0].length) / 2), y: 0 };
-      if (collides(tPiece.matrix, tPiece.x, tPiece.y)) {
-        tOver = true;
-        stopTetrisLoop();
-        overlayTetris.classList.add("show");
-      }
-    }
-
-    function collides(matrix, px, py) {
-      for (let r = 0; r < matrix.length; r++) for (let c = 0; c < matrix[r].length; c++) {
-        if (!matrix[r][c]) continue;
-        const nx = px + c, ny = py + r;
-        if (nx < 0 || nx >= COLS || ny >= ROWS) return true;
-        if (ny >= 0 && tGrid[ny][nx]) return true;
-      }
-      return false;
-    }
-
-    function rotateMatrix(m) {
-      return m[0].map((_, i) => m.map(row => row[i]).reverse());
-    }
-
-    function lockPiece() {
-      for (let r = 0; r < tPiece.matrix.length; r++) for (let c = 0; c < tPiece.matrix[r].length; c++) {
-        if (tPiece.matrix[r][c] && tPiece.y + r >= 0) tGrid[tPiece.y + r][tPiece.x + c] = tPiece.color;
-      }
-      let cleared = 0;
-      for (let r = ROWS - 1; r >= 0; r--) {
-        if (tGrid[r].every(Boolean)) {
-          tGrid.splice(r, 1);
-          tGrid.unshift(Array(COLS).fill(0));
-          cleared++; r++;
-        }
-      }
-      if (cleared) {
-        tScore += [0, 100, 300, 500, 800][cleared] || cleared * 200;
-        if (tScore > tBest) { tBest = tScore; localStorage.setItem(STORAGE_TETRIS_BEST, String(tBest)); }
-      }
-      spawnPiece();
-      syncHeader();
-    }
-
-    function stepTetris() {
-      if (tPaused || tOver) return;
-      if (!collides(tPiece.matrix, tPiece.x, tPiece.y + 1)) tPiece.y++;
-      else lockPiece();
-      drawTetris();
-    }
-
-    function moveTetris(dx) {
-      if (tPaused || tOver) return;
-      if (!collides(tPiece.matrix, tPiece.x + dx, tPiece.y)) { tPiece.x += dx; drawTetris(); }
-    }
-
-    function rotateTetris() {
-      if (tPaused || tOver) return;
-      const rot = rotateMatrix(tPiece.matrix);
-      if (!collides(rot, tPiece.x, tPiece.y)) { tPiece.matrix = rot; drawTetris(); }
-    }
-
-    function hardDropTetris() {
-      if (tPaused || tOver) return;
-      while (!collides(tPiece.matrix, tPiece.x, tPiece.y + 1)) { tPiece.y++; tScore += 2; }
-      lockPiece();
-      if (tScore > tBest) { tBest = tScore; localStorage.setItem(STORAGE_TETRIS_BEST, String(tBest)); }
-      drawTetris();
-    }
-
-    function drawBlock(x, y, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(x * BLOCK + 1, y * BLOCK + 1, BLOCK - 2, BLOCK - 2);
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
-      ctx.strokeRect(x * BLOCK + 1.5, y * BLOCK + 1.5, BLOCK - 3, BLOCK - 3);
-    }
-
-    function drawTetris() {
-      if (!ctx) return;
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.strokeStyle = "rgba(255,255,255,0.04)";
-      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-        ctx.strokeRect(c * BLOCK, r * BLOCK, BLOCK, BLOCK);
-        if (tGrid[r]?.[c]) drawBlock(c, r, tGrid[r][c]);
-      }
-      if (tPiece && !tOver) {
-        for (let r = 0; r < tPiece.matrix.length; r++) for (let c = 0; c < tPiece.matrix[r].length; c++) {
-          if (tPiece.matrix[r][c]) drawBlock(tPiece.x + c, tPiece.y + r, tPiece.color);
-        }
-      }
-    }
-
-    function startTetrisLoop() { stopTetrisLoop(); tTimer = setInterval(stepTetris, 520); }
-    function stopTetrisLoop() { if (tTimer) { clearInterval(tTimer); tTimer = null; } }
-
-    function newGameTetris() {
-      tGrid = createTetrisGrid(); tScore = 0; tPaused = false; tOver = false;
-      overlayTetris.classList.remove("show");
-      spawnPiece(); syncHeader(); drawTetris();
-      if (currentMode === "tetris") startTetrisLoop();
-    }
-
-    const tetrisWrap = document.getElementById("tetrisWrap");
-    let sxT = 0, syT = 0, movedT = false;
-    tetrisWrap.addEventListener("touchstart", e => { sxT = e.touches[0].clientX; syT = e.touches[0].clientY; movedT = false; }, { passive: true });
-    tetrisWrap.addEventListener("touchmove", e => {
-      e.preventDefault();
-      const dx = e.touches[0].clientX - sxT;
-      if (Math.abs(dx) > 28) { moveTetris(dx > 0 ? 1 : -1); sxT = e.touches[0].clientX; movedT = true; }
-    }, { passive: false });
-    tetrisWrap.addEventListener("touchend", e => {
-      const dy = e.changedTouches[0].clientY - syT;
-      if (dy > 55) { hardDropTetris(); return; }
-      if (!movedT && Math.abs(dy) < 15) rotateTetris();
-    }, { passive: true });
-
-    document.getElementById("tLeft").onclick = () => moveTetris(-1);
-    document.getElementById("tRight").onclick = () => moveTetris(1);
-    document.getElementById("tRotate").onclick = rotateTetris;
-    document.getElementById("tDown").onclick = stepTetris;
-    document.getElementById("retryBtnTetris").onclick = newGameTetris;
-
-    /* ================= SHARED CONTROLS & SWITCH ================= */
-    function syncHeader() {
-      if (currentMode === "2048") {
-        modeTitle.textContent = "2048";
-        scoreEl.textContent = s2048;
-        bestEl.textContent = best2048;
-        undoBtn.textContent = "Назад";
-        undoBtn.disabled = !prev2048;
-      } else {
-        modeTitle.textContent = "Тетрис";
-        scoreEl.textContent = tScore;
-        bestEl.textContent = tBest;
-        undoBtn.textContent = tPaused ? "Далее" : "Пауза";
-        undoBtn.disabled = tOver;
-      }
-    }
-
-    function setMode(mode) {
-      currentMode = mode;
-      localStorage.setItem(STORAGE_MODE, mode);
-      document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-      view2048.classList.toggle("active", mode === "2048");
-      viewTetris.classList.toggle("active", mode === "tetris");
-      if (mode === "tetris") { startTetrisLoop(); drawTetris(); }
-      else { stopTetrisLoop(); render2048(); }
-      syncHeader();
-    }
-
-    document.querySelectorAll(".mode-btn").forEach(b => b.onclick = () => setMode(b.dataset.mode));
-
-    document.getElementById("newBtn").onclick = () => currentMode === "2048" ? newGame2048() : newGameTetris();
-    undoBtn.onclick = () => {
-      if (currentMode === "2048") {
-        if (!prev2048) return;
-        b2048 = prev2048.board; s2048 = prev2048.score; won2048 = prev2048.won; keep2048 = prev2048.keepPlaying;
-        prev2048 = null; lastNewKey = null; mergedKeys.clear();
-        overlay2048.classList.remove("show");
-        save2048(); syncHeader(); render2048();
-      } else {
-        tPaused = !tPaused;
-        syncHeader();
-      }
-    };
-
-    document.addEventListener("keydown", e => {
-      if (currentMode === "2048") {
-        const map = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", ArrowUp: "up", w: "up", W: "up", ArrowDown: "down", s: "down", S: "down" };
-        if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
-      } else {
-        if (["ArrowLeft", "a", "A"].includes(e.key)) { e.preventDefault(); moveTetris(-1); }
-        if (["ArrowRight", "d", "D"].includes(e.key)) { e.preventDefault(); moveTetris(1); }
-        if (["ArrowUp", "w", "W"].includes(e.key)) { e.preventDefault(); rotateTetris(); }
-        if (["ArrowDown", "s", "S"].includes(e.key)) { e.preventDefault(); stepTetris(); }
-        if (e.code === "Space") { e.preventDefault(); hardDropTetris(); }
-      }
-    });
-
-    window.addEventListener("resize", () => { render2048(); drawTetris(); });
-
-    if (!load2048()) { b2048 = empty2048(); addRandom2048(); addRandom2048(); save2048(); }
-    newGameTetris();
-    loadTheme();
-    setMode(currentMode);
-  </script>
-</body>
-</html><!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>2048 — Neon Edition</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #0b0d17;
-      --panel: #131728;
-      --board: #101424;
-      --cell: rgba(255, 255, 255, 0.045);
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #a855f7;
-      --accent-rgb: 168, 85, 247;
-      --glow-mult: 1;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      overscroll-behavior: none;
-    }
-
-    body {
-      min-height: 100dvh;
-      background:
-        radial-gradient(circle at 20% 10%, rgba(var(--accent-rgb), 0.16), transparent 45%),
-        radial-gradient(circle at 80% 90%, rgba(var(--accent-rgb), 0.12), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      touch-action: none;
-    }
-
-    .app {
-      width: 100%;
-      max-width: 440px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      position: relative;
-    }
-
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .title {
-      font-size: 44px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      line-height: 1;
-      color: #fff;
-      text-shadow:
-        0 0 calc(12px * var(--glow-mult)) rgba(var(--accent-rgb), 0.9),
-        0 0 calc(28px * var(--glow-mult)) rgba(var(--accent-rgb), 0.55);
-    }
-
-    .scores {
-      display: flex;
-      gap: 8px;
-    }
-
-    .score-box {
-      background: var(--panel);
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
-      border-radius: 12px;
-      padding: 8px 14px;
-      min-width: 78px;
-      text-align: center;
-      box-shadow: 0 0 calc(16px * var(--glow-mult)) rgba(var(--accent-rgb), 0.15);
-    }
-
-    .score-label {
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .score-value {
-      font-size: 20px;
-      font-weight: 800;
-      color: #fff;
-      margin-top: 2px;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      position: relative;
-    }
-
-    button {
-      flex: 1;
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid rgba(var(--accent-rgb), 0.4);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    button:hover:not(:disabled) {
-      border-color: var(--accent);
-      box-shadow: 0 0 calc(14px * var(--glow-mult)) rgba(var(--accent-rgb), 0.45);
-    }
-
-    button:active:not(:disabled) {
-      transform: scale(0.96);
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    .theme-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      width: 280px;
-      background: rgba(16, 20, 36, 0.96);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(var(--accent-rgb), 0.5);
-      border-radius: 14px;
-      padding: 14px;
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.6),
-        0 0 calc(20px * var(--glow-mult)) rgba(var(--accent-rgb), 0.25);
-    }
-
-    .theme-menu.open {
-      display: flex;
-    }
-
-    .menu-section-title {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-
-    .preset-btn {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 8px;
-      font-size: 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-      color: #fff;
-      flex: unset;
-    }
-
-    .preset-btn.active {
-      border-color: var(--accent);
-      box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.55);
-    }
-
-    .dot {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .custom-color-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 13px;
-    }
-
-    input[type="color"] {
-      width: 44px;
-      height: 28px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    .pill-row {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill-btn {
-      padding: 6px 8px;
-      font-size: 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .pill-btn.active {
-      border-color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.22);
-      color: #fff;
-    }
-
-    .board-wrap {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: var(--board);
-      border-radius: 16px;
-      padding: 12px;
-      border: 1px solid rgba(var(--accent-rgb), 0.35);
-      box-shadow:
-        inset 0 0 24px rgba(0, 0, 0, 0.5),
-        0 0 calc(28px * var(--glow-mult)) rgba(var(--accent-rgb), 0.22);
-      touch-action: none;
-      overscroll-behavior: none;
-    }
-
-    .grid-bg {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 10px;
-      width: 100%;
-      height: 100%;
-    }
-
-    .cell {
-      background: var(--cell);
-      border-radius: 10px;
-    }
-
-    .tile-layer {
-      position: absolute;
-      inset: 12px;
-      pointer-events: none;
-    }
-
-    .tile {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      border-radius: 10px;
-      color: #fff;
-      transition: transform 0.11s ease-in-out;
-      user-select: none;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
-    }
-
-    .tile-inner {
-      width: 100%;
-      height: 100%;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .tile.new .tile-inner {
-      animation: popIn 0.16s ease-out;
-    }
-
-    .tile.merged .tile-inner {
-      animation: mergePop 0.18s ease-out;
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.35); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-
-    @keyframes mergePop {
-      0% { transform: scale(1); }
-      50% { transform: scale(1.16); }
-      100% { transform: scale(1); }
-    }
-
-    @keyframes neonShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      border-radius: 16px;
-      background: rgba(11, 13, 23, 0.86);
       backdrop-filter: blur(6px);
       display: none;
       flex-direction: column;
@@ -1388,9 +370,9 @@
     </div>
 
     <div class="controls">
-      <button id="newBtn">Новая игра</button>
-      <button id="undoBtn" disabled>Назад</button>
-      <button id="colorBtn">Цвет</button>
+      <button id="newBtn" type="button">Новая игра</button>
+      <button id="undoBtn" type="button" disabled>Назад</button>
+      <button id="colorBtn" type="button">Цвет</button>
 
       <div class="theme-menu" id="themeMenu">
         <div>
@@ -1406,17 +388,17 @@
         <div>
           <div class="menu-section-title">Интенсивность сияния</div>
           <div class="pill-row" id="glowRow">
-            <button class="pill-btn" data-glow="0">Выкл</button>
-            <button class="pill-btn active" data-glow="1">Обычное</button>
-            <button class="pill-btn" data-glow="1.8">Ультра</button>
+            <button class="pill-btn" data-glow="0" type="button">Выкл</button>
+            <button class="pill-btn active" data-glow="1" type="button">Обычное</button>
+            <button class="pill-btn" data-glow="1.8" type="button">Ультра</button>
           </div>
         </div>
 
         <div>
           <div class="menu-section-title">Стиль плиток</div>
           <div class="pill-row" id="styleRow">
-            <button class="pill-btn active" data-style="colorful">Разноцветные</button>
-            <button class="pill-btn" data-style="mono">В тон темы</button>
+            <button class="pill-btn active" data-style="colorful" type="button">Разноцветные</button>
+            <button class="pill-btn" data-style="mono" type="button">В тон темы</button>
           </div>
         </div>
       </div>
@@ -1429,13 +411,13 @@
       <div class="overlay" id="overlay">
         <h2 id="overlayTitle">Игра окончена</h2>
         <div class="overlay-btns">
-          <button id="continueBtn" style="display:none;">Дальше</button>
-          <button id="retryBtn">Заново</button>
+          <button id="continueBtn" type="button" style="display:none;">Дальше</button>
+          <button id="retryBtn" type="button">Заново</button>
         </div>
       </div>
     </div>
 
-    <div class="hint">Управление: стрелки / WASD или свайпы</div>
+    <div class="hint">Управление: стрелки / WASD или свайпы по полю</div>
   </div>
 
   <script>
@@ -1474,6 +456,23 @@
       2048: "#f59e0b"
     };
 
+    const gridBg = document.getElementById("gridBg");
+    const tileLayer = document.getElementById("tileLayer");
+    const boardWrap = document.getElementById("boardWrap");
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const continueBtn = document.getElementById("continueBtn");
+    const retryBtn = document.getElementById("retryBtn");
+    const newBtn = document.getElementById("newBtn");
+    const undoBtn = document.getElementById("undoBtn");
+    const colorBtn = document.getElementById("colorBtn");
+    const themeMenu = document.getElementById("themeMenu");
+    const presetGrid = document.getElementById("presetGrid");
+    const customColor = document.getElementById("customColor");
+
+    let theme = { accent: "#a855f7", glow: 1, style: "colorful" };
     let board = [];
     let score = 0;
     let best = Number(localStorage.getItem(STORAGE_BEST) || 0);
@@ -1483,47 +482,10 @@
     let lastNewKey = null;
     let mergedKeys = new Set();
 
-    let theme = {
-      accent: "#a855f7",
-      glow: 1,
-      style: "colorful"
-    };
-
-    const scoreEl = document.getElementById("score");
-    const bestEl = document.getElementById("best");
-    const gridBg = document.getElementById("gridBg");
-    const tileLayer = document.getElementById("tileLayer");
-    const undoBtn = document.getElementById("undoBtn");
-    const overlay = document.getElementById("overlay");
-    const overlayTitle = document.getElementById("overlayTitle");
-    const continueBtn = document.getElementById("continueBtn");
-    const colorBtn = document.getElementById("colorBtn");
-    const themeMenu = document.getElementById("themeMenu");
-    const presetGrid = document.getElementById("presetGrid");
-    const customColor = document.getElementById("customColor");
-
-    for (let i = 0; i < SIZE * SIZE; i++) {
-      const c = document.createElement("div");
-      c.className = "cell";
-      gridBg.appendChild(c);
-    }
-
     function hexToRgb(hex) {
       const clean = hex.replace("#", "");
       const num = parseInt(clean, 16);
       return `${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}`;
-    }
-
-    function loadTheme() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_THEME));
-        if (saved && saved.accent) theme = { ...theme, ...saved };
-      } catch {}
-      applyTheme();
-    }
-
-    function saveTheme() {
-      localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
     }
 
     function applyTheme() {
@@ -1546,51 +508,52 @@
       render();
     }
 
+    function saveTheme() {
+      localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
+    }
+
+    function loadTheme() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_THEME));
+        if (saved && saved.accent) theme = { ...theme, ...saved };
+      } catch {}
+      applyTheme();
+    }
+
     PRESETS.forEach(p => {
       const btn = document.createElement("button");
+      btn.type = "button";
       btn.className = "preset-btn";
       btn.dataset.hex = p.hex;
       btn.innerHTML = `<span class="dot" style="background:${p.hex};box-shadow:0 0 8px ${p.hex}"></span>${p.name}`;
-      btn.onclick = () => {
-        theme.accent = p.hex;
-        saveTheme();
-        applyTheme();
-      };
+      btn.onclick = () => { theme.accent = p.hex; saveTheme(); applyTheme(); };
       presetGrid.appendChild(btn);
     });
 
-    customColor.addEventListener("input", e => {
-      theme.accent = e.target.value;
-      saveTheme();
-      applyTheme();
-    });
-
+    customColor.addEventListener("input", e => { theme.accent = e.target.value; saveTheme(); applyTheme(); });
     document.querySelectorAll("#glowRow .pill-btn").forEach(btn => {
-      btn.onclick = () => {
-        theme.glow = Number(btn.dataset.glow);
-        saveTheme();
-        applyTheme();
-      };
+      btn.onclick = () => { theme.glow = Number(btn.dataset.glow); saveTheme(); applyTheme(); };
     });
-
     document.querySelectorAll("#styleRow .pill-btn").forEach(btn => {
-      btn.onclick = () => {
-        theme.style = btn.dataset.style;
-        saveTheme();
-        applyTheme();
-      };
+      btn.onclick = () => { theme.style = btn.dataset.style; saveTheme(); applyTheme(); };
     });
 
-    colorBtn.onclick = e => {
-      e.stopPropagation();
-      themeMenu.classList.toggle("open");
-    };
-
+    colorBtn.onclick = e => { e.stopPropagation(); themeMenu.classList.toggle("open"); };
     themeMenu.onclick = e => e.stopPropagation();
     document.addEventListener("click", () => themeMenu.classList.remove("open"));
 
+    for (let i = 0; i < SIZE * SIZE; i++) {
+      const c = document.createElement("div");
+      c.className = "cell";
+      gridBg.appendChild(c);
+    }
+
     function emptyBoard() {
       return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    }
+
+    function cloneBoard(b) {
+      return b.map(r => r.slice());
     }
 
     function addRandomTile() {
@@ -1616,16 +579,22 @@
 
     function loadState() {
       try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_STATE));
-        if (saved && Array.isArray(saved.board) && saved.board.length === SIZE) {
-          board = saved.board;
-          score = saved.score || 0;
-          won = !!saved.won;
-          keepPlaying = !!saved.keepPlaying;
+        const s = JSON.parse(localStorage.getItem(STORAGE_STATE));
+        if (Array.isArray(s?.board) && s.board.length === SIZE) {
+          board = s.board;
+          score = s.score || 0;
+          won = !!s.won;
+          keepPlaying = !!s.keepPlaying;
           return true;
         }
       } catch {}
       return false;
+    }
+
+    function updateScores() {
+      scoreEl.textContent = score;
+      bestEl.textContent = best;
+      undoBtn.disabled = !prevState;
     }
 
     function newGame() {
@@ -1640,11 +609,8 @@
       addRandomTile();
       addRandomTile();
       saveState();
+      updateScores();
       render();
-    }
-
-    function cloneBoard(b) {
-      return b.map(row => row.slice());
     }
 
     function slideLine(line) {
@@ -1668,56 +634,6 @@
       return { result, gained, mergedIdx };
     }
 
-    function move(dir) {
-      if (overlay.classList.contains("show")) return;
-
-      const snapshot = { board: cloneBoard(board), score, won, keepPlaying };
-      let changed = false;
-      let totalGain = 0;
-      mergedKeys.clear();
-      lastNewKey = null;
-
-      for (let i = 0; i < SIZE; i++) {
-        let line = [];
-        for (let j = 0; j < SIZE; j++) {
-          if (dir === "left") line.push(board[i][j]);
-          if (dir === "right") line.push(board[i][SIZE - 1 - j]);
-          if (dir === "up") line.push(board[j][i]);
-          if (dir === "down") line.push(board[SIZE - 1 - j][i]);
-        }
-
-        const { result, gained, mergedIdx } = slideLine(line);
-        totalGain += gained;
-
-        for (let j = 0; j < SIZE; j++) {
-          let r = i, c = j;
-          if (dir === "right") c = SIZE - 1 - j;
-          if (dir === "up") { r = j; c = i; }
-          if (dir === "down") { r = SIZE - 1 - j; c = i; }
-
-          if (board[r][c] !== result[j]) changed = true;
-          board[r][c] = result[j];
-          if (mergedIdx.includes(j)) mergedKeys.add(`${r},${c}`);
-        }
-      }
-
-      if (!changed) return;
-
-      prevState = snapshot;
-      score += totalGain;
-      addRandomTile();
-
-      if (!won && !keepPlaying && board.some(row => row.includes(2048))) {
-        won = true;
-        showOverlay("Победа! 2048 🎉", true);
-      } else if (isGameOver()) {
-        showOverlay("Игра окончена", false);
-      }
-
-      saveState();
-      render();
-    }
-
     function isGameOver() {
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
@@ -1729,74 +645,103 @@
       return true;
     }
 
-    function showOverlay(text, canContinue) {
-      overlayTitle.textContent = text;
-      continueBtn.style.display = canContinue ? "inline-block" : "none";
-      overlay.classList.add("show");
+    function move(dir) {
+      if (overlay.classList.contains("show")) return;
+      const snap = { board: cloneBoard(board), score, won, keepPlaying };
+      let changed = false;
+      let totalGain = 0;
+      mergedKeys.clear();
+      lastNewKey = null;
+
+      for (let i = 0; i < SIZE; i++) {
+        const line = [];
+        for (let j = 0; j < SIZE; j++) {
+          if (dir === "left") line.push(board[i][j]);
+          if (dir === "right") line.push(board[i][SIZE - 1 - j]);
+          if (dir === "up") line.push(board[j][i]);
+          if (dir === "down") line.push(board[SIZE - 1 - j][i]);
+        }
+        const { result, gained, mergedIdx } = slideLine(line);
+        totalGain += gained;
+        for (let j = 0; j < SIZE; j++) {
+          let r = i, c = j;
+          if (dir === "right") c = SIZE - 1 - j;
+          if (dir === "up") { r = j; c = i; }
+          if (dir === "down") { r = SIZE - 1 - j; c = i; }
+          if (board[r][c] !== result[j]) changed = true;
+          board[r][c] = result[j];
+          if (mergedIdx.includes(j)) mergedKeys.add(`${r},${c}`);
+        }
+      }
+
+      if (!changed) return;
+
+      prevState = snap;
+      score += totalGain;
+      addRandomTile();
+
+      if (!won && !keepPlaying && board.some(row => row.includes(2048))) {
+        won = true;
+        overlayTitle.textContent = "Победа! 2048";
+        continueBtn.style.display = "inline-block";
+        overlay.classList.add("show");
+      } else if (isGameOver()) {
+        overlayTitle.textContent = "Игра окончена";
+        continueBtn.style.display = "none";
+        overlay.classList.add("show");
+      }
+
+      saveState();
+      updateScores();
+      render();
     }
 
     function getTileStyle(val) {
       const rgb = hexToRgb(theme.accent);
-      const glow = theme.glow;
-
       if (theme.style === "mono") {
         const level = Math.min(Math.log2(val), 12);
         const alpha = Math.min(0.22 + level * 0.068, 0.96);
         return {
           bg: `rgba(${rgb}, ${alpha})`,
-          shadow: `0 0 ${Math.round((8 + level * 1.6) * glow)}px rgba(${rgb}, ${Math.min(0.28 + level * 0.05, 0.85)})`
+          shadow: `0 0 ${Math.round((8 + level * 1.6) * theme.glow)}px rgba(${rgb}, 0.65)`
         };
       }
-
       if (val >= 4096) {
         return {
           bg: "linear-gradient(135deg, #a855f7, #ec4899, #ef4444, #3b82f6)",
           size: "200% 200%",
           anim: "neonShift 2.5s linear infinite",
-          shadow: `0 0 ${Math.round(24 * glow)}px rgba(236, 72, 153, 0.75)`
+          shadow: `0 0 ${Math.round(24 * theme.glow)}px rgba(236, 72, 153, 0.75)`
         };
       }
-
       const color = COLORFUL_PALETTE[val] || "#a855f7";
-      const cRgb = hexToRgb(color);
       return {
         bg: color,
-        shadow: `0 0 ${Math.round((val >= 128 ? 18 : 11) * glow)}px rgba(${cRgb}, 0.55)`
+        shadow: `0 0 ${Math.round((val >= 128 ? 18 : 11) * theme.glow)}px rgba(${hexToRgb(color)}, 0.55)`
       };
     }
 
     function render() {
-      scoreEl.textContent = score;
-      bestEl.textContent = best;
-      undoBtn.disabled = !prevState;
-
       tileLayer.innerHTML = "";
       const gap = 10;
-      const layerW = tileLayer.clientWidth || 380;
+      const layerW = tileLayer.clientWidth || 376;
       const cellSize = (layerW - gap * (SIZE - 1)) / SIZE;
 
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          const val = board[r][c];
+          const val = board[r]?.[c];
           if (!val) continue;
-
           const tile = document.createElement("div");
           const key = `${r},${c}`;
-          tile.className = "tile";
-          if (key === lastNewKey) tile.classList.add("new");
-          if (mergedKeys.has(key)) tile.classList.add("merged");
-
+          tile.className = "tile" + (key === lastNewKey ? " new" : "") + (mergedKeys.has(key) ? " merged" : "");
           tile.style.width = `${cellSize}px`;
           tile.style.height = `${cellSize}px`;
           tile.style.transform = `translate(${c * (cellSize + gap)}px, ${r * (cellSize + gap)}px)`;
-
-          const digits = String(val).length;
-          tile.style.fontSize = digits <= 2 ? "28px" : digits === 3 ? "24px" : digits === 4 ? "20px" : "16px";
+          tile.style.fontSize = String(val).length <= 2 ? "30px" : String(val).length === 3 ? "25px" : "20px";
 
           const inner = document.createElement("div");
           inner.className = "tile-inner";
           inner.textContent = val;
-
           const st = getTileStyle(val);
           inner.style.background = st.bg;
           inner.style.boxShadow = st.shadow;
@@ -1809,8 +754,8 @@
       }
     }
 
-    document.getElementById("newBtn").onclick = newGame;
-    document.getElementById("retryBtn").onclick = newGame;
+    newBtn.onclick = newGame;
+    retryBtn.onclick = newGame;
     continueBtn.onclick = () => {
       keepPlaying = true;
       overlay.classList.remove("show");
@@ -1828,6 +773,7 @@
       mergedKeys.clear();
       overlay.classList.remove("show");
       saveState();
+      updateScores();
       render();
     };
 
@@ -1845,27 +791,27 @@
     });
 
     let sx = 0, sy = 0;
-    const boardWrap = document.getElementById("boardWrap");
     boardWrap.addEventListener("touchstart", e => {
       sx = e.touches[0].clientX;
       sy = e.touches[0].clientY;
     }, { passive: true });
-
-    boardWrap.addEventListener("touchmove", e => {
-      e.preventDefault();
-    }, { passive: false });
-
+    boardWrap.addEventListener("touchmove", e => e.preventDefault(), { passive: false });
     boardWrap.addEventListener("touchend", e => {
       const dx = e.changedTouches[0].clientX - sx;
       const dy = e.changedTouches[0].clientY - sy;
       if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
-      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? "right" : "left");
-      else move(dy > 0 ? "down" : "up");
+      move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
     }, { passive: true });
 
     window.addEventListener("resize", render);
 
-    if (!loadState()) newGame();
+    if (!loadState()) {
+      board = emptyBoard();
+      addRandomTile();
+      addRandomTile();
+      saveState();
+    }
+    updateScores();
     loadTheme();
   </script>
 </body>
