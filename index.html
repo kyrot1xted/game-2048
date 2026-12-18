@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Neon Arcade — 2048 & Block Blast</title>
+  <title>Neon Arcade — 2048, Block Blast & Tetris</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -57,8 +57,8 @@
 
     .mode-switch {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
       background: rgba(16, 20, 36, 0.9);
       padding: 4px;
       border-radius: 12px;
@@ -66,12 +66,12 @@
     }
 
     .mode-btn {
-      padding: 8px 10px;
+      padding: 8px 6px;
       border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -92,7 +92,7 @@
     }
 
     .title {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 900;
       line-height: 1;
       color: #fff;
@@ -387,6 +387,68 @@
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55));
     }
 
+    /* Tetris */
+    .tetris-stage {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .tetris-wrap {
+      position: relative;
+      background: var(--board);
+      border-radius: 16px;
+      padding: 8px;
+      border: 1px solid rgba(var(--accent-rgb), 0.35);
+      touch-action: none;
+      overscroll-behavior: none;
+    }
+
+    canvas#tetrisCanvas {
+      display: block;
+      width: 220px;
+      height: 440px;
+      border-radius: 10px;
+      background: #0b0e1a;
+    }
+
+    .tetris-side {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 96px;
+    }
+
+    .side-card {
+      background: var(--panel);
+      border: 1px solid rgba(var(--accent-rgb), 0.32);
+      border-radius: 12px;
+      padding: 8px;
+      text-align: center;
+    }
+
+    canvas#nextCanvas {
+      display: block;
+      margin: 6px auto 0;
+      width: 76px;
+      height: 76px;
+      background: #0b0e1a;
+      border-radius: 8px;
+    }
+
+    .tetris-pad {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .pad-btn {
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
     .overlay {
       position: absolute;
       inset: 0;
@@ -423,6 +485,7 @@
     <div class="mode-switch">
       <button class="mode-btn active" data-mode="2048" type="button">2048</button>
       <button class="mode-btn" data-mode="blast" type="button">Block Blast</button>
+      <button class="mode-btn" data-mode="tetris" type="button">Тетрис</button>
     </div>
 
     <div class="header">
@@ -501,6 +564,43 @@
       <div class="bb-tray" id="bbTray"></div>
       <div class="hint">Перетащи фигуру на поле — ряды плавно растворяются</div>
     </div>
+
+    <!-- TETRIS -->
+    <div class="game-view" id="viewTetris">
+      <div class="tetris-stage">
+        <div class="tetris-wrap" id="tetrisWrap">
+          <canvas id="tetrisCanvas" width="220" height="440"></canvas>
+          <div class="overlay" id="overlayTetris">
+            <h2>Игра окончена</h2>
+            <div class="overlay-btns">
+              <button id="retryBtnTetris" type="button">Заново</button>
+            </div>
+          </div>
+        </div>
+        <div class="tetris-side">
+          <div class="side-card">
+            <div class="score-label">Далее</div>
+            <canvas id="nextCanvas" width="76" height="76"></canvas>
+          </div>
+          <div class="side-card">
+            <div class="score-label">Уровень</div>
+            <div class="score-value" id="tLevel">1</div>
+          </div>
+          <div class="side-card">
+            <div class="score-label">Линии</div>
+            <div class="score-value" id="tLines">0</div>
+          </div>
+        </div>
+      </div>
+      <div class="tetris-pad">
+        <button class="pad-btn" id="tLeft" type="button">←</button>
+        <button class="pad-btn" id="tRotate" type="button">↻</button>
+        <button class="pad-btn" id="tDown" type="button">↓</button>
+        <button class="pad-btn" id="tDrop" type="button">⤓</button>
+        <button class="pad-btn" id="tRight" type="button">→</button>
+      </div>
+      <div class="hint">Тап — поворот, свайпы — сдвиг/сброс, P — пауза</div>
+    </div>
   </div>
 
   <script>
@@ -511,11 +611,12 @@
       tg.disableVerticalSwipes?.();
     }
 
-    const STORAGE_MODE = "neon_arcade_mode_v4";
+    const STORAGE_MODE = "neon_arcade_mode_v5";
     const STORAGE_THEME = "neon2048_theme_v2";
     const STORAGE_2048_STATE = "neon2048_state_v2";
     const STORAGE_2048_BEST = "neon2048_best_v2";
     const STORAGE_BLAST_BEST = "neon_blast_best_v1";
+    const STORAGE_TETRIS_BEST = "neon_tetris_best_v2";
 
     const PRESETS = [
       { name: "Фиолет", hex: "#a855f7" },
@@ -527,7 +628,7 @@
     ];
 
     const savedMode = localStorage.getItem(STORAGE_MODE);
-    let currentMode = savedMode === "blast" ? "blast" : "2048";
+    let currentMode = ["2048", "blast", "tetris"].includes(savedMode) ? savedMode : "2048";
     let theme = { accent: "#a855f7", glow: 1, style: "colorful" };
 
     const modeTitle = document.getElementById("modeTitle");
@@ -539,6 +640,7 @@
     const presetGrid = document.getElementById("presetGrid");
     const view2048 = document.getElementById("view2048");
     const viewBlast = document.getElementById("viewBlast");
+    const viewTetris = document.getElementById("viewTetris");
 
     function hexToRgb(hex) {
       const clean = hex.replace("#", "");
@@ -559,6 +661,7 @@
 
       render2048();
       renderBlast();
+      drawTetris();
     }
 
     function loadTheme() {
@@ -743,7 +846,7 @@
     continueBtn2048.onclick = () => { keep2048 = true; overlay2048.classList.remove("show"); save2048(); };
     document.getElementById("retryBtn2048").onclick = newGame2048;
 
-    /* ================= BLOCK BLAST (плавное растворение) ================= */
+    /* ================= BLOCK BLAST ================= */
     const BB_SIZE = 8;
     const BB_GAP = 2;
     const BB_SHAPES = [
@@ -1013,14 +1116,216 @@
 
     document.getElementById("retryBtnBlast").onclick = newGameBlast;
 
+    /* ================= TETRIS ================= */
+    const T_COLS = 10, T_ROWS = 20, T_CELL = 22;
+    const tCanvas = document.getElementById("tetrisCanvas");
+    const tCtx = tCanvas.getContext("2d");
+    const nextCanvas = document.getElementById("nextCanvas");
+    const nextCtx = nextCanvas.getContext("2d");
+    const overlayTetris = document.getElementById("overlayTetris");
+    const tLevelEl = document.getElementById("tLevel");
+    const tLinesEl = document.getElementById("tLines");
+
+    const T_SHAPES = [
+      [[1, 1, 1, 1]],
+      [[1, 1], [1, 1]],
+      [[0, 1, 0], [1, 1, 1]],
+      [[1, 0, 0], [1, 1, 1]],
+      [[0, 0, 1], [1, 1, 1]],
+      [[1, 1, 0], [0, 1, 1]],
+      [[0, 1, 1], [1, 1, 0]]
+    ];
+    const T_COLORS = ["#38bdf8", "#f59e0b", "#a855f7", "#3b82f6", "#f97316", "#10b981", "#ef4444"];
+
+    let tGrid = [], tScore = 0, tBest = Number(localStorage.getItem(STORAGE_TETRIS_BEST) || 0);
+    let tLines = 0, tLevel = 1, tCur = null, tNext = null, tPaused = false, tOver = false, tTimer = null;
+
+    function randomTPiece() {
+      const idx = Math.floor(Math.random() * T_SHAPES.length);
+      return { matrix: T_SHAPES[idx].map(r => r.slice()), color: T_COLORS[idx] };
+    }
+
+    function tCollides(m, px, py) {
+      for (let r = 0; r < m.length; r++) {
+        for (let c = 0; c < m[r].length; c++) {
+          if (!m[r][c]) continue;
+          const nx = px + c, ny = py + r;
+          if (nx < 0 || nx >= T_COLS || ny >= T_ROWS) return true;
+          if (ny >= 0 && tGrid[ny][nx]) return true;
+        }
+      }
+      return false;
+    }
+
+    function tSpawn() {
+      const base = tNext || randomTPiece();
+      tNext = randomTPiece();
+      tCur = { matrix: base.matrix, color: base.color, x: Math.floor((T_COLS - base.matrix[0].length) / 2), y: 0 };
+      if (tCollides(tCur.matrix, tCur.x, tCur.y)) {
+        tOver = true;
+        stopTetrisTimer();
+        overlayTetris.classList.add("show");
+      }
+    }
+
+    function tLock() {
+      for (let r = 0; r < tCur.matrix.length; r++) {
+        for (let c = 0; c < tCur.matrix[r].length; c++) {
+          if (tCur.matrix[r][c] && tCur.y + r >= 0) tGrid[tCur.y + r][tCur.x + c] = tCur.color;
+        }
+      }
+      let cleared = 0;
+      for (let r = T_ROWS - 1; r >= 0; r--) {
+        if (tGrid[r].every(Boolean)) {
+          tGrid.splice(r, 1);
+          tGrid.unshift(Array(T_COLS).fill(0));
+          cleared++;
+          r++;
+        }
+      }
+      if (cleared) {
+        const pts = [0, 100, 300, 500, 800][cleared] || cleared * 250;
+        tScore += pts * tLevel;
+        tLines += cleared;
+        tLevel = Math.floor(tLines / 10) + 1;
+        if (tScore > tBest) { tBest = tScore; localStorage.setItem(STORAGE_TETRIS_BEST, String(tBest)); }
+        startTetrisTimer();
+      }
+      tSpawn();
+      syncHeader();
+    }
+
+    function tStep() {
+      if (tPaused || tOver || !tCur) return;
+      if (!tCollides(tCur.matrix, tCur.x, tCur.y + 1)) tCur.y++;
+      else tLock();
+      drawTetris();
+    }
+
+    function tMove(dx) {
+      if (tPaused || tOver || !tCur) return;
+      if (!tCollides(tCur.matrix, tCur.x + dx, tCur.y)) { tCur.x += dx; drawTetris(); }
+    }
+
+    function tRotate() {
+      if (tPaused || tOver || !tCur) return;
+      const rot = tCur.matrix[0].map((_, i) => tCur.matrix.map(row => row[i]).reverse());
+      for (const kick of [0, -1, 1, -2, 2]) {
+        if (!tCollides(rot, tCur.x + kick, tCur.y)) {
+          tCur.matrix = rot;
+          tCur.x += kick;
+          drawTetris();
+          return;
+        }
+      }
+    }
+
+    function tHardDrop() {
+      if (tPaused || tOver || !tCur) return;
+      while (!tCollides(tCur.matrix, tCur.x, tCur.y + 1)) {
+        tCur.y++;
+        tScore += 2;
+      }
+      if (tScore > tBest) { tBest = tScore; localStorage.setItem(STORAGE_TETRIS_BEST, String(tBest)); }
+      tLock();
+      drawTetris();
+    }
+
+    function drawTetris() {
+      tCtx.clearRect(0, 0, tCanvas.width, tCanvas.height);
+      tCtx.strokeStyle = "rgba(255,255,255,0.045)";
+      for (let r = 0; r < T_ROWS; r++) {
+        for (let c = 0; c < T_COLS; c++) {
+          tCtx.strokeRect(c * T_CELL, r * T_CELL, T_CELL, T_CELL);
+          if (tGrid[r]?.[c]) {
+            tCtx.fillStyle = tGrid[r][c];
+            tCtx.fillRect(c * T_CELL + 1, r * T_CELL + 1, T_CELL - 2, T_CELL - 2);
+          }
+        }
+      }
+      if (tCur && !tOver) {
+        tCtx.fillStyle = tCur.color;
+        for (let r = 0; r < tCur.matrix.length; r++) {
+          for (let c = 0; c < tCur.matrix[r].length; c++) {
+            if (tCur.matrix[r][c]) {
+              tCtx.fillRect((tCur.x + c) * T_CELL + 1, (tCur.y + r) * T_CELL + 1, T_CELL - 2, T_CELL - 2);
+            }
+          }
+        }
+      }
+
+      nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+      if (tNext) {
+        const s = 14;
+        const w = tNext.matrix[0].length * s;
+        const h = tNext.matrix.length * s;
+        const ox = Math.floor((nextCanvas.width - w) / 2);
+        const oy = Math.floor((nextCanvas.height - h) / 2);
+        nextCtx.fillStyle = tNext.color;
+        for (let r = 0; r < tNext.matrix.length; r++) {
+          for (let c = 0; c < tNext.matrix[r].length; c++) {
+            if (tNext.matrix[r][c]) nextCtx.fillRect(ox + c * s + 1, oy + r * s + 1, s - 2, s - 2);
+          }
+        }
+      }
+    }
+
+    function stopTetrisTimer() {
+      if (tTimer) { clearInterval(tTimer); tTimer = null; }
+    }
+
+    function startTetrisTimer() {
+      stopTetrisTimer();
+      if (currentMode !== "tetris" || tPaused || tOver) return;
+      const delay = Math.max(120, 620 - (tLevel - 1) * 55);
+      tTimer = setInterval(tStep, delay);
+    }
+
+    function newGameTetris() {
+      tGrid = Array.from({ length: T_ROWS }, () => Array(T_COLS).fill(0));
+      tScore = 0; tLines = 0; tLevel = 1; tPaused = false; tOver = false;
+      tNext = randomTPiece();
+      overlayTetris.classList.remove("show");
+      tSpawn();
+      syncHeader();
+      drawTetris();
+      startTetrisTimer();
+    }
+
+    const tetrisWrap = document.getElementById("tetrisWrap");
+    let sxT = 0, syT = 0, movedT = false;
+    tetrisWrap.addEventListener("touchstart", e => { sxT = e.touches[0].clientX; syT = e.touches[0].clientY; movedT = false; }, { passive: true });
+    tetrisWrap.addEventListener("touchmove", e => {
+      e.preventDefault();
+      const dx = e.touches[0].clientX - sxT;
+      if (Math.abs(dx) > 26) { tMove(dx > 0 ? 1 : -1); sxT = e.touches[0].clientX; movedT = true; }
+    }, { passive: false });
+    tetrisWrap.addEventListener("touchend", e => {
+      const dy = e.changedTouches[0].clientY - syT;
+      if (dy > 55) { tHardDrop(); return; }
+      if (!movedT && Math.abs(dy) < 15) tRotate();
+    }, { passive: true });
+
+    document.getElementById("tLeft").onclick = () => tMove(-1);
+    document.getElementById("tRight").onclick = () => tMove(1);
+    document.getElementById("tRotate").onclick = tRotate;
+    document.getElementById("tDown").onclick = tStep;
+    document.getElementById("tDrop").onclick = tHardDrop;
+    document.getElementById("retryBtnTetris").onclick = newGameTetris;
+
     /* ================= SHARED ================= */
     function syncHeader() {
+      tLevelEl.textContent = tLevel;
+      tLinesEl.textContent = tLines;
       if (currentMode === "2048") {
         modeTitle.textContent = "2048"; scoreEl.textContent = s2048; bestEl.textContent = best2048;
         undoBtn.textContent = "Назад"; undoBtn.disabled = !prev2048;
-      } else {
+      } else if (currentMode === "blast") {
         modeTitle.textContent = "Block Blast"; scoreEl.textContent = bbScore; bestEl.textContent = bbBest;
         undoBtn.textContent = "Назад"; undoBtn.disabled = true;
+      } else {
+        modeTitle.textContent = "Тетрис"; scoreEl.textContent = tScore; bestEl.textContent = tBest;
+        undoBtn.textContent = tPaused ? "Далее" : "Пауза"; undoBtn.disabled = tOver;
       }
     }
 
@@ -1030,29 +1335,54 @@
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
       view2048.classList.toggle("active", mode === "2048");
       viewBlast.classList.toggle("active", mode === "blast");
-      if (mode === "blast") renderBlast(null);
-      else render2048();
+      viewTetris.classList.toggle("active", mode === "tetris");
+      if (mode === "tetris") { startTetrisTimer(); drawTetris(); }
+      else { stopTetrisTimer(); if (mode === "blast") renderBlast(null); else render2048(); }
       syncHeader();
     }
 
     document.querySelectorAll(".mode-btn").forEach(b => b.onclick = () => setMode(b.dataset.mode));
-    document.getElementById("newBtn").onclick = () => currentMode === "2048" ? newGame2048() : newGameBlast();
+    document.getElementById("newBtn").onclick = () => {
+      if (currentMode === "2048") newGame2048();
+      else if (currentMode === "blast") newGameBlast();
+      else newGameTetris();
+    };
     undoBtn.onclick = () => {
-      if (currentMode !== "2048" || !prev2048) return;
-      b2048 = prev2048.board; s2048 = prev2048.score; won2048 = prev2048.won; keep2048 = prev2048.keepPlaying;
-      prev2048 = null; overlay2048.classList.remove("show"); save2048(); syncHeader(); render2048();
+      if (currentMode === "2048") {
+        if (!prev2048) return;
+        b2048 = prev2048.board; s2048 = prev2048.score; won2048 = prev2048.won; keep2048 = prev2048.keepPlaying;
+        prev2048 = null; overlay2048.classList.remove("show"); save2048(); syncHeader(); render2048();
+      } else if (currentMode === "tetris") {
+        tPaused = !tPaused;
+        if (tPaused) stopTetrisTimer(); else startTetrisTimer();
+        syncHeader();
+      }
     };
 
     document.addEventListener("keydown", e => {
-      if (currentMode !== "2048") return;
-      const map = { ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right", ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down" };
-      if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+      if (currentMode === "2048") {
+        const map = { ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right", ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down" };
+        if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
+      } else if (currentMode === "tetris") {
+        if (["ArrowLeft","a","A"].includes(e.key)) { e.preventDefault(); tMove(-1); }
+        if (["ArrowRight","d","D"].includes(e.key)) { e.preventDefault(); tMove(1); }
+        if (["ArrowUp","w","W"].includes(e.key)) { e.preventDefault(); tRotate(); }
+        if (["ArrowDown","s","S"].includes(e.key)) { e.preventDefault(); tStep(); }
+        if (e.code === "Space") { e.preventDefault(); tHardDrop(); }
+        if (["p","P","з","З"].includes(e.key)) {
+          e.preventDefault();
+          tPaused = !tPaused;
+          if (tPaused) stopTetrisTimer(); else startTetrisTimer();
+          syncHeader();
+        }
+      }
     });
 
-    window.addEventListener("resize", () => render2048());
+    window.addEventListener("resize", () => { render2048(); drawTetris(); });
 
     if (!load2048()) { b2048 = empty2048(); addRandom2048(); addRandom2048(); save2048(); }
     newGameBlast();
+    newGameTetris();
     loadTheme();
     setMode(currentMode);
   </script>
