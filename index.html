@@ -196,10 +196,10 @@
 
     .controls {
       display: grid;
-      grid-template-columns: 1.15fr 1fr 0.9fr 0.9fr;
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
       position: relative;
-      z-index: 50;
+      z-index: 20;
     }
 
     button {
@@ -219,25 +219,67 @@
       cursor: not-allowed;
     }
 
-    .theme-menu {
-      position: absolute;
-      top: calc(100% + 8px);
-      right: 0;
-      width: min(300px, 100%);
-      background: rgba(16, 20, 36, 0.97);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(var(--accent-rgb), 0.5);
-      border-radius: 14px;
-      padding: 12px;
-      z-index: 60;
+    /* Settings Modal (centered, never blocks gameplay) */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(6, 8, 16, 0.72);
+      backdrop-filter: blur(6px);
       display: none;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
 
-    .theme-menu.open {
+    .settings-backdrop.open {
       display: flex;
+      opacity: 1;
+    }
+
+    .settings-modal {
+      width: 100%;
+      max-width: 360px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      background: rgba(16, 20, 36, 0.98);
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      transform: scale(0.95);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-backdrop.open .settings-modal {
+      transform: scale(1);
+    }
+
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .settings-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 9px;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
     }
 
     .menu-section-title {
@@ -258,13 +300,14 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      padding: 6px;
+      padding: 7px 6px;
       font-size: 11px;
       background: rgba(255, 255, 255, 0.04);
     }
 
     .preset-btn.active {
       border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.18);
     }
 
     .dot {
@@ -279,6 +322,10 @@
       align-items: center;
       justify-content: space-between;
       font-size: 13px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .pill-row {
@@ -288,14 +335,15 @@
 
     .pill-btn {
       flex: 1;
-      padding: 6px;
+      padding: 7px 6px;
       font-size: 11px;
       background: rgba(255, 255, 255, 0.04);
     }
 
     .pill-btn.active {
       border-color: var(--accent);
-      background: rgba(var(--accent-rgb), 0.22);
+      background: rgba(var(--accent-rgb), 0.24);
+      color: #fff;
     }
 
     /* Smooth Game View Transitions */
@@ -626,49 +674,7 @@
       <button id="newBtn" type="button">Заново</button>
       <button id="undoBtn" type="button" disabled>Назад</button>
       <button id="zenBtn" type="button">Дзен</button>
-      <button id="colorBtn" type="button">Цвет</button>
-
-      <div class="theme-menu" id="themeMenu">
-        <div>
-          <div class="menu-section-title">Цвет сияния и точек</div>
-          <div class="preset-grid" id="presetGrid"></div>
-        </div>
-        <div class="custom-color-row">
-          <span>Свой цвет</span>
-          <input type="color" id="customColor" value="#a855f7" />
-        </div>
-        <div>
-          <div class="menu-section-title">Цвет точек фона</div>
-          <div class="pill-row" id="dotsColorRow">
-            <button class="pill-btn active" data-dots="accent" type="button">В тон</button>
-            <button class="pill-btn" data-dots="mix" type="button">Микс</button>
-            <button class="pill-btn" data-dots="off" type="button">Выкл</button>
-          </div>
-        </div>
-        <div>
-          <div class="menu-section-title">Движение точек</div>
-          <div class="pill-row" id="dotsMoveRow">
-            <button class="pill-btn active" data-move="up" type="button">Вверх</button>
-            <button class="pill-btn" data-move="rain" type="button">Дождь</button>
-            <button class="pill-btn" data-move="orbit" type="button">Орбита</button>
-          </div>
-        </div>
-        <div>
-          <div class="menu-section-title">Интенсивность</div>
-          <div class="pill-row" id="glowRow">
-            <button class="pill-btn" data-glow="0" type="button">Выкл</button>
-            <button class="pill-btn active" data-glow="1" type="button">Обычное</button>
-            <button class="pill-btn" data-glow="1.8" type="button">Ультра</button>
-          </div>
-        </div>
-        <div>
-          <div class="menu-section-title">Плитки 2048</div>
-          <div class="pill-row" id="styleRow">
-            <button class="pill-btn active" data-style="colorful" type="button">Цветные</button>
-            <button class="pill-btn" data-style="mono" type="button">В тон</button>
-          </div>
-        </div>
-      </div>
+      <button id="settingsBtn" type="button">⚙️ Настройки</button>
     </div>
 
     <div class="views-container">
@@ -742,6 +748,70 @@
     </div>
   </div>
 
+  <!-- Settings Modal -->
+  <div class="settings-backdrop" id="settingsBackdrop" aria-hidden="true">
+    <div class="settings-modal" id="settingsModal">
+      <div class="settings-head">
+        <div class="settings-title">Настройки</div>
+        <button class="close-btn" id="closeSettingsBtn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div>
+        <div class="menu-section-title">Цвет сияния и точек</div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </div>
+
+      <div class="custom-color-row">
+        <span>Свой цвет</span>
+        <input type="color" id="customColor" value="#a855f7" />
+      </div>
+
+      <div>
+        <div class="menu-section-title">Цвет точек фона</div>
+        <div class="pill-row" id="dotsColorRow">
+          <button class="pill-btn active" data-dots="accent" type="button">В тон</button>
+          <button class="pill-btn" data-dots="mix" type="button">Микс</button>
+          <button class="pill-btn" data-dots="off" type="button">Выкл</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="menu-section-title">Движение точек</div>
+        <div class="pill-row" id="dotsMoveRow">
+          <button class="pill-btn active" data-move="up" type="button">Вверх</button>
+          <button class="pill-btn" data-move="rain" type="button">Дождь</button>
+          <button class="pill-btn" data-move="orbit" type="button">Орбита</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="menu-section-title">Скорость точек</div>
+        <div class="pill-row" id="dotsSpeedRow">
+          <button class="pill-btn" data-speed="0.5" type="button">Медленно</button>
+          <button class="pill-btn active" data-speed="1" type="button">Обычная</button>
+          <button class="pill-btn" data-speed="2" type="button">Быстро</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="menu-section-title">Интенсивность свечения</div>
+        <div class="pill-row" id="glowRow">
+          <button class="pill-btn" data-glow="0" type="button">Выкл</button>
+          <button class="pill-btn active" data-glow="1" type="button">Обычное</button>
+          <button class="pill-btn" data-glow="1.8" type="button">Ультра</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="menu-section-title">Плитки 2048</div>
+        <div class="pill-row" id="styleRow">
+          <button class="pill-btn active" data-style="colorful" type="button">Цветные</button>
+          <button class="pill-btn" data-style="mono" type="button">В тон</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) {
@@ -751,7 +821,7 @@
     }
 
     const STORAGE_MODE = "neon_arcade_mode_v6";
-    const STORAGE_THEME = "neon2048_theme_v4";
+    const STORAGE_THEME = "neon2048_theme_v6";
     const STORAGE_2048_STATE = "neon2048_state_v2";
     const STORAGE_2048_BEST = "neon2048_best_v2";
     const STORAGE_BLAST_BEST = "neon_blast_best_v1";
@@ -770,13 +840,13 @@
 
     const savedMode = localStorage.getItem(STORAGE_MODE);
     let currentMode = ["2048", "blast", "tetris"].includes(savedMode) ? savedMode : "2048";
-    let theme = { accent: "#a855f7", glow: 1, style: "colorful", dots: "accent", move: "up" };
+    let theme = { accent: "#a855f7", glow: 1, style: "colorful", dots: "accent", move: "up", speed: 1 };
 
     const modeTitle = document.getElementById("modeTitle");
     const scoreEl = document.getElementById("score");
     const bestEl = document.getElementById("best");
     const undoBtn = document.getElementById("undoBtn");
-    const themeMenu = document.getElementById("themeMenu");
+    const settingsBackdrop = document.getElementById("settingsBackdrop");
     const customColor = document.getElementById("customColor");
     const presetGrid = document.getElementById("presetGrid");
     const view2048 = document.getElementById("view2048");
@@ -799,6 +869,7 @@
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.hex.toLowerCase() === theme.accent.toLowerCase()));
       document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.dots === theme.dots));
       document.querySelectorAll("#dotsMoveRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.move === theme.move));
+      document.querySelectorAll("#dotsSpeedRow .pill-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.speed) === Number(theme.speed)));
       document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.glow) === Number(theme.glow)));
       document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.style === theme.style));
 
@@ -832,15 +903,29 @@
     customColor.addEventListener("input", e => { theme.accent = e.target.value; saveTheme(); applyTheme(); });
     document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.onclick = () => { theme.dots = b.dataset.dots; saveTheme(); applyTheme(); });
     document.querySelectorAll("#dotsMoveRow .pill-btn").forEach(b => b.onclick = () => { theme.move = b.dataset.move; saveTheme(); applyTheme(); triggerBgPulse(0.5); });
+    document.querySelectorAll("#dotsSpeedRow .pill-btn").forEach(b => b.onclick = () => { theme.speed = Number(b.dataset.speed); saveTheme(); applyTheme(); triggerBgPulse(0.35); });
     document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.onclick = () => { theme.glow = Number(b.dataset.glow); saveTheme(); applyTheme(); });
     document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.onclick = () => { theme.style = b.dataset.style; saveTheme(); applyTheme(); });
-    document.getElementById("colorBtn").onclick = e => { e.stopPropagation(); themeMenu.classList.toggle("open"); };
-    themeMenu.onclick = e => e.stopPropagation();
-    document.addEventListener("click", () => themeMenu.classList.remove("open"));
+
+    function openSettings() {
+      settingsBackdrop.classList.add("open");
+      settingsBackdrop.setAttribute("aria-hidden", "false");
+    }
+
+    function closeSettings() {
+      settingsBackdrop.classList.remove("open");
+      settingsBackdrop.setAttribute("aria-hidden", "true");
+    }
+
+    document.getElementById("settingsBtn").onclick = openSettings;
+    document.getElementById("closeSettingsBtn").onclick = closeSettings;
+    settingsBackdrop.addEventListener("click", e => {
+      if (e.target === settingsBackdrop) closeSettings();
+    });
 
     /* ================= ZEN MODE ================= */
     function toggleZen(force) {
-      themeMenu.classList.remove("open");
+      closeSettings();
       const next = typeof force === "boolean" ? force : !document.body.classList.contains("zen");
       document.body.classList.toggle("zen", next);
       setTimeout(() => { render2048(); drawTetris(); }, 180);
@@ -848,7 +933,7 @@
     document.getElementById("zenBtn").onclick = () => toggleZen(true);
     document.getElementById("zenExitBtn").onclick = () => toggleZen(false);
 
-    /* ================= BACKGROUND PARTICLES (Constellations + Pointer + Pulse + Presets) ================= */
+    /* ================= BACKGROUND PARTICLES ================= */
     const bgCanvas = document.getElementById("bgParticles");
     const bgCtx = bgCanvas.getContext("2d");
     let particles = [];
@@ -856,6 +941,7 @@
     let bgPulse = 0;
 
     function triggerBgPulse(strength = 1) {
+      const speedMult = Number(theme.speed) || 1;
       bgPulse = Math.min(2.2, Math.max(bgPulse, strength));
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight / 2;
@@ -863,8 +949,8 @@
         const dx = p.x - cx;
         const dy = p.y - cy;
         const d = Math.hypot(dx, dy) || 1;
-        p.vx += (dx / d) * strength * 1.9;
-        p.vy += (dy / d) * strength * 1.9;
+        p.vx += (dx / d) * strength * 1.9 * speedMult;
+        p.vy += (dy / d) * strength * 1.9 * speedMult;
       }
     }
 
@@ -909,41 +995,39 @@
         const cx = w / 2;
         const cy = h / 2;
         const maxLinkDist = 115;
+        const speedMult = Number(theme.speed) || 1;
 
         bgPulse *= 0.94;
         const glowBoost = (8 + bgPulse * 14) * theme.glow;
 
-        // Move particles
         for (const p of particles) {
           if (theme.move === "orbit") {
-            p.angle += p.orbitSpeed * (1 + bgPulse * 1.4);
+            p.angle += p.orbitSpeed * speedMult * (1 + bgPulse * 1.4);
             const targetX = cx + Math.cos(p.angle) * p.orbitR;
             const targetY = cy + Math.sin(p.angle) * p.orbitR;
-            p.x += (targetX - p.x) * 0.04 + p.vx;
-            p.y += (targetY - p.y) * 0.04 + p.vy;
+            p.x += (targetX - p.x) * Math.min(0.22, 0.04 * speedMult) + p.vx;
+            p.y += (targetY - p.y) * Math.min(0.22, 0.04 * speedMult) + p.vy;
           } else if (theme.move === "rain") {
-            p.x += p.vx;
-            p.y += Math.abs(p.vy) * 0.85 + 0.6;
+            p.x += p.vx * speedMult;
+            p.y += (Math.abs(p.vy) * 0.85 + 0.6) * speedMult;
             if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
           } else {
-            p.x += p.vx;
-            p.y += p.vy - 0.15;
+            p.x += p.vx * speedMult;
+            p.y += (p.vy - 0.15) * speedMult;
             if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
           }
 
-          // Pointer repulsion
           if (pointer.active) {
             const dx = p.x - pointer.x;
             const dy = p.y - pointer.y;
             const dist = Math.hypot(dx, dy);
             if (dist < 110 && dist > 1) {
               const force = (110 - dist) / 110;
-              p.vx += (dx / dist) * force * 0.45;
-              p.vy += (dy / dist) * force * 0.45;
+              p.vx += (dx / dist) * force * 0.45 * speedMult;
+              p.vy += (dy / dist) * force * 0.45 * speedMult;
             }
           }
 
-          // Dampen impulses
           p.vx *= 0.95;
           p.vy = theme.move === "up" ? p.vy * 0.96 - 0.01 : p.vy * 0.95;
 
@@ -951,7 +1035,6 @@
           if (p.x > w + 12) p.x = -12;
         }
 
-        // Draw constellation lines
         bgCtx.lineWidth = 1;
         for (let i = 0; i < particles.length; i++) {
           const a = particles[i];
@@ -971,7 +1054,6 @@
           }
         }
 
-        // Draw dots
         for (const p of particles) {
           const dotAlpha = Math.min(1, p.alpha + bgPulse * 0.35);
           const col = theme.dots === "mix" ? p.color : theme.accent;
@@ -1704,6 +1786,10 @@
     };
 
     document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && settingsBackdrop.classList.contains("open")) {
+        closeSettings();
+        return;
+      }
       if (["z", "Z", "я", "Я"].includes(e.key)) {
         toggleZen();
         return;
