@@ -8,9 +8,9 @@
   <style>
     :root {
       --bg: #0b0d17;
-      --panel: #131728;
-      --board: #101424;
-      --cell: rgba(255, 255, 255, 0.045);
+      --panel: rgba(19, 23, 40, 0.82);
+      --board: rgba(16, 20, 36, 0.84);
+      --cell: rgba(255, 255, 255, 0.05);
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #a855f7;
@@ -64,13 +64,65 @@
       gap: 10px;
       position: relative;
       z-index: 1;
+      transition: padding-top 0.3s ease;
+    }
+
+    /* Zen Mode */
+    body.zen .mode-switch,
+    body.zen .header,
+    body.zen .controls,
+    body.zen .hint {
+      opacity: 0;
+      pointer-events: none;
+      max-height: 0;
+      margin: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      overflow: hidden;
+      transform: translateY(-10px);
+    }
+
+    .mode-switch, .header, .controls, .hint {
+      transition: opacity 0.28s ease, transform 0.28s ease, max-height 0.28s ease;
+      max-height: 120px;
+    }
+
+    .zen-exit-btn {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background: rgba(16, 20, 36, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: #fff;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 0 calc(14px * var(--glow-mult)) rgba(var(--accent-rgb), 0.35);
+    }
+
+    body.zen .zen-exit-btn {
+      opacity: 0.92;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body.zen .app {
+      padding-top: 6vh;
     }
 
     .mode-switch {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 5px;
-      background: rgba(16, 20, 36, 0.9);
+      background: rgba(16, 20, 36, 0.86);
+      backdrop-filter: blur(8px);
       padding: 4px;
       border-radius: 12px;
       border: 1px solid rgba(var(--accent-rgb), 0.35);
@@ -86,6 +138,7 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
     }
 
     .mode-btn.active {
@@ -119,6 +172,7 @@
 
     .score-box {
       background: var(--panel);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(var(--accent-rgb), 0.35);
       border-radius: 12px;
       padding: 6px 12px;
@@ -142,18 +196,20 @@
 
     .controls {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: 1.15fr 1fr 0.9fr 0.9fr;
+      gap: 6px;
       position: relative;
+      z-index: 50;
     }
 
     button {
       background: var(--panel);
+      backdrop-filter: blur(8px);
       color: var(--text);
       border: 1px solid rgba(var(--accent-rgb), 0.4);
       border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 13px;
+      padding: 9px 6px;
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -167,8 +223,9 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: min(292px, 100%);
-      background: rgba(16, 20, 36, 0.98);
+      width: min(300px, 100%);
+      background: rgba(16, 20, 36, 0.97);
+      backdrop-filter: blur(12px);
       border: 1px solid rgba(var(--accent-rgb), 0.5);
       border-radius: 14px;
       padding: 12px;
@@ -176,6 +233,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
     .theme-menu.open {
@@ -240,15 +298,29 @@
       background: rgba(var(--accent-rgb), 0.22);
     }
 
+    /* Smooth Game View Transitions */
+    .views-container {
+      position: relative;
+      width: 100%;
+    }
+
     .game-view {
       display: none;
       flex-direction: column;
       gap: 10px;
       width: 100%;
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+      transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .game-view.mounted {
+      display: flex;
     }
 
     .game-view.active {
-      display: flex;
+      opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
     /* 2048 */
@@ -257,6 +329,7 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       background: var(--board);
+      backdrop-filter: blur(8px);
       border-radius: 16px;
       padding: 10px;
       border: 1px solid rgba(var(--accent-rgb), 0.35);
@@ -341,6 +414,7 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       background: var(--board);
+      backdrop-filter: blur(8px);
       border-radius: 16px;
       padding: 8px;
       border: 1px solid rgba(var(--accent-rgb), 0.35);
@@ -384,6 +458,7 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       background: var(--board);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(var(--accent-rgb), 0.28);
       border-radius: 14px;
       padding: 10px 8px;
@@ -438,6 +513,7 @@
     .tetris-wrap {
       position: relative;
       background: var(--board);
+      backdrop-filter: blur(8px);
       border-radius: 16px;
       padding: 8px;
       border: 1px solid rgba(var(--accent-rgb), 0.35);
@@ -450,7 +526,7 @@
       width: 220px;
       height: 440px;
       border-radius: 10px;
-      background: #0b0e1a;
+      background: rgba(11, 14, 26, 0.9);
     }
 
     .tetris-side {
@@ -462,6 +538,7 @@
 
     .side-card {
       background: var(--panel);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(var(--accent-rgb), 0.32);
       border-radius: 12px;
       padding: 8px;
@@ -473,7 +550,7 @@
       margin: 6px auto 0;
       width: 76px;
       height: 76px;
-      background: #0b0e1a;
+      background: rgba(11, 14, 26, 0.9);
       border-radius: 8px;
     }
 
@@ -522,6 +599,7 @@
 </head>
 <body>
   <canvas id="bgParticles"></canvas>
+  <button class="zen-exit-btn" id="zenExitBtn" type="button">Выйти из Дзена</button>
 
   <div class="app">
     <div class="mode-switch">
@@ -545,8 +623,9 @@
     </div>
 
     <div class="controls">
-      <button id="newBtn" type="button">Новая игра</button>
+      <button id="newBtn" type="button">Заново</button>
       <button id="undoBtn" type="button" disabled>Назад</button>
+      <button id="zenBtn" type="button">Дзен</button>
       <button id="colorBtn" type="button">Цвет</button>
 
       <div class="theme-menu" id="themeMenu">
@@ -562,8 +641,16 @@
           <div class="menu-section-title">Цвет точек фона</div>
           <div class="pill-row" id="dotsColorRow">
             <button class="pill-btn active" data-dots="accent" type="button">В тон</button>
-            <button class="pill-btn" data-dots="rainbow" type="button">Микс</button>
+            <button class="pill-btn" data-dots="mix" type="button">Микс</button>
             <button class="pill-btn" data-dots="off" type="button">Выкл</button>
+          </div>
+        </div>
+        <div>
+          <div class="menu-section-title">Движение точек</div>
+          <div class="pill-row" id="dotsMoveRow">
+            <button class="pill-btn active" data-move="up" type="button">Вверх</button>
+            <button class="pill-btn" data-move="rain" type="button">Дождь</button>
+            <button class="pill-btn" data-move="orbit" type="button">Орбита</button>
           </div>
         </div>
         <div>
@@ -584,72 +671,74 @@
       </div>
     </div>
 
-    <!-- 2048 -->
-    <div class="game-view active" id="view2048">
-      <div class="board-wrap" id="boardWrap">
-        <div class="grid-bg" id="gridBg"></div>
-        <div class="tile-layer" id="tileLayer"></div>
-        <div class="overlay" id="overlay2048">
-          <h2 id="overlayTitle2048">Игра окончена</h2>
-          <div class="overlay-btns">
-            <button id="continueBtn2048" type="button" style="display:none;">Дальше</button>
-            <button id="retryBtn2048" type="button">Заново</button>
-          </div>
-        </div>
-      </div>
-      <div class="hint">Стрелки / WASD или свайпы по полю</div>
-    </div>
-
-    <!-- BLOCK BLAST -->
-    <div class="game-view" id="viewBlast">
-      <div class="bb-wrap" id="bbWrap">
-        <div class="bb-grid" id="bbGrid"></div>
-        <div class="overlay" id="overlayBlast">
-          <h2>Нет ходов</h2>
-          <div class="overlay-btns">
-            <button id="retryBtnBlast" type="button">Заново</button>
-          </div>
-        </div>
-      </div>
-      <div class="bb-tray" id="bbTray"></div>
-      <div class="hint">Перетащи фигуру на поле — ряды быстро растворяются</div>
-    </div>
-
-    <!-- TETRIS -->
-    <div class="game-view" id="viewTetris">
-      <div class="tetris-stage">
-        <div class="tetris-wrap" id="tetrisWrap">
-          <canvas id="tetrisCanvas" width="220" height="440"></canvas>
-          <div class="overlay" id="overlayTetris">
-            <h2>Игра окончена</h2>
+    <div class="views-container">
+      <!-- 2048 -->
+      <div class="game-view mounted active" id="view2048">
+        <div class="board-wrap" id="boardWrap">
+          <div class="grid-bg" id="gridBg"></div>
+          <div class="tile-layer" id="tileLayer"></div>
+          <div class="overlay" id="overlay2048">
+            <h2 id="overlayTitle2048">Игра окончена</h2>
             <div class="overlay-btns">
-              <button id="retryBtnTetris" type="button">Заново</button>
+              <button id="continueBtn2048" type="button" style="display:none;">Дальше</button>
+              <button id="retryBtn2048" type="button">Заново</button>
             </div>
           </div>
         </div>
-        <div class="tetris-side">
-          <div class="side-card">
-            <div class="score-label">Далее</div>
-            <canvas id="nextCanvas" width="76" height="76"></canvas>
-          </div>
-          <div class="side-card">
-            <div class="score-label">Уровень</div>
-            <div class="score-value" id="tLevel">1</div>
-          </div>
-          <div class="side-card">
-            <div class="score-label">Линии</div>
-            <div class="score-value" id="tLines">0</div>
+        <div class="hint">Стрелки / WASD или свайпы по полю • Z — Дзен</div>
+      </div>
+
+      <!-- BLOCK BLAST -->
+      <div class="game-view" id="viewBlast">
+        <div class="bb-wrap" id="bbWrap">
+          <div class="bb-grid" id="bbGrid"></div>
+          <div class="overlay" id="overlayBlast">
+            <h2>Нет ходов</h2>
+            <div class="overlay-btns">
+              <button id="retryBtnBlast" type="button">Заново</button>
+            </div>
           </div>
         </div>
+        <div class="bb-tray" id="bbTray"></div>
+        <div class="hint">Перетащи фигуру на поле — ряды быстро растворяются</div>
       </div>
-      <div class="tetris-pad">
-        <button class="pad-btn" id="tLeft" type="button">←</button>
-        <button class="pad-btn" id="tRotate" type="button">↻</button>
-        <button class="pad-btn" id="tDown" type="button">↓</button>
-        <button class="pad-btn" id="tDrop" type="button">⤓</button>
-        <button class="pad-btn" id="tRight" type="button">→</button>
+
+      <!-- TETRIS -->
+      <div class="game-view" id="viewTetris">
+        <div class="tetris-stage">
+          <div class="tetris-wrap" id="tetrisWrap">
+            <canvas id="tetrisCanvas" width="220" height="440"></canvas>
+            <div class="overlay" id="overlayTetris">
+              <h2>Игра окончена</h2>
+              <div class="overlay-btns">
+                <button id="retryBtnTetris" type="button">Заново</button>
+              </div>
+            </div>
+          </div>
+          <div class="tetris-side">
+            <div class="side-card">
+              <div class="score-label">Далее</div>
+              <canvas id="nextCanvas" width="76" height="76"></canvas>
+            </div>
+            <div class="side-card">
+              <div class="score-label">Уровень</div>
+              <div class="score-value" id="tLevel">1</div>
+            </div>
+            <div class="side-card">
+              <div class="score-label">Линии</div>
+              <div class="score-value" id="tLines">0</div>
+            </div>
+          </div>
+        </div>
+        <div class="tetris-pad">
+          <button class="pad-btn" id="tLeft" type="button">←</button>
+          <button class="pad-btn" id="tRotate" type="button">↻</button>
+          <button class="pad-btn" id="tDown" type="button">↓</button>
+          <button class="pad-btn" id="tDrop" type="button">⤓</button>
+          <button class="pad-btn" id="tRight" type="button">→</button>
+        </div>
+        <div class="hint">Тап — поворот, свайпы — сдвиг/сброс, P — пауза</div>
       </div>
-      <div class="hint">Тап — поворот, свайпы — сдвиг/сброс, P — пауза</div>
     </div>
   </div>
 
@@ -661,8 +750,8 @@
       tg.disableVerticalSwipes?.();
     }
 
-    const STORAGE_MODE = "neon_arcade_mode_v5";
-    const STORAGE_THEME = "neon2048_theme_v3";
+    const STORAGE_MODE = "neon_arcade_mode_v6";
+    const STORAGE_THEME = "neon2048_theme_v4";
     const STORAGE_2048_STATE = "neon2048_state_v2";
     const STORAGE_2048_BEST = "neon2048_best_v2";
     const STORAGE_BLAST_BEST = "neon_blast_best_v1";
@@ -681,7 +770,7 @@
 
     const savedMode = localStorage.getItem(STORAGE_MODE);
     let currentMode = ["2048", "blast", "tetris"].includes(savedMode) ? savedMode : "2048";
-    let theme = { accent: "#a855f7", glow: 1, style: "colorful", dots: "accent" };
+    let theme = { accent: "#a855f7", glow: 1, style: "colorful", dots: "accent", move: "up" };
 
     const modeTitle = document.getElementById("modeTitle");
     const scoreEl = document.getElementById("score");
@@ -709,6 +798,7 @@
 
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.hex.toLowerCase() === theme.accent.toLowerCase()));
       document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.dots === theme.dots));
+      document.querySelectorAll("#dotsMoveRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.move === theme.move));
       document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.glow) === Number(theme.glow)));
       document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.style === theme.style));
 
@@ -735,65 +825,171 @@
       btn.className = "preset-btn";
       btn.dataset.hex = p.hex;
       btn.innerHTML = `<span class="dot" style="background:${p.hex}"></span>${p.name}`;
-      btn.onclick = () => { theme.accent = p.hex; saveTheme(); applyTheme(); };
+      btn.onclick = () => { theme.accent = p.hex; saveTheme(); applyTheme(); triggerBgPulse(0.6); };
       presetGrid.appendChild(btn);
     });
 
     customColor.addEventListener("input", e => { theme.accent = e.target.value; saveTheme(); applyTheme(); });
     document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.onclick = () => { theme.dots = b.dataset.dots; saveTheme(); applyTheme(); });
+    document.querySelectorAll("#dotsMoveRow .pill-btn").forEach(b => b.onclick = () => { theme.move = b.dataset.move; saveTheme(); applyTheme(); triggerBgPulse(0.5); });
     document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.onclick = () => { theme.glow = Number(b.dataset.glow); saveTheme(); applyTheme(); });
     document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.onclick = () => { theme.style = b.dataset.style; saveTheme(); applyTheme(); });
     document.getElementById("colorBtn").onclick = e => { e.stopPropagation(); themeMenu.classList.toggle("open"); };
     themeMenu.onclick = e => e.stopPropagation();
     document.addEventListener("click", () => themeMenu.classList.remove("open"));
 
-    /* ================= BACKGROUND PARTICLES ================= */
+    /* ================= ZEN MODE ================= */
+    function toggleZen(force) {
+      themeMenu.classList.remove("open");
+      const next = typeof force === "boolean" ? force : !document.body.classList.contains("zen");
+      document.body.classList.toggle("zen", next);
+      setTimeout(() => { render2048(); drawTetris(); }, 180);
+    }
+    document.getElementById("zenBtn").onclick = () => toggleZen(true);
+    document.getElementById("zenExitBtn").onclick = () => toggleZen(false);
+
+    /* ================= BACKGROUND PARTICLES (Constellations + Pointer + Pulse + Presets) ================= */
     const bgCanvas = document.getElementById("bgParticles");
     const bgCtx = bgCanvas.getContext("2d");
     let particles = [];
+    let pointer = { x: -9999, y: -9999, active: false };
+    let bgPulse = 0;
+
+    function triggerBgPulse(strength = 1) {
+      bgPulse = Math.min(2.2, Math.max(bgPulse, strength));
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      for (const p of particles) {
+        const dx = p.x - cx;
+        const dy = p.y - cy;
+        const d = Math.hypot(dx, dy) || 1;
+        p.vx += (dx / d) * strength * 1.9;
+        p.vy += (dy / d) * strength * 1.9;
+      }
+    }
+
+    function updatePointer(e) {
+      const pt = e.touches ? e.touches[0] : e;
+      if (!pt) return;
+      pointer.x = pt.clientX;
+      pointer.y = pt.clientY;
+      pointer.active = true;
+    }
+    window.addEventListener("pointermove", updatePointer, { passive: true });
+    window.addEventListener("pointerdown", updatePointer, { passive: true });
+    window.addEventListener("pointerleave", () => { pointer.active = false; });
 
     function resizeParticles() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       bgCanvas.width = Math.floor(window.innerWidth * dpr);
       bgCanvas.height = Math.floor(window.innerHeight * dpr);
       bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.min(70, Math.max(28, Math.floor((window.innerWidth * window.innerHeight) / 22000)));
+      const count = Math.min(58, Math.max(26, Math.floor((window.innerWidth * window.innerHeight) / 22000)));
       particles = Array.from({ length: count }, (_, i) => ({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: 1.2 + Math.random() * 2.4,
-        vx: (Math.random() - 0.5) * 0.45,
-        vy: -0.22 - Math.random() * 0.48,
-        alpha: 0.25 + Math.random() * 0.55,
+        r: 1.4 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.4,
+        vy: -0.25 - Math.random() * 0.45,
+        angle: Math.random() * Math.PI * 2,
+        orbitR: 60 + Math.random() * Math.min(window.innerWidth, window.innerHeight) * 0.46,
+        orbitSpeed: (0.002 + Math.random() * 0.004) * (Math.random() < 0.5 ? 1 : -1),
+        alpha: 0.28 + Math.random() * 0.5,
         color: MIX_COLORS[i % MIX_COLORS.length]
       }));
     }
 
     function stepParticles() {
-      bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      bgCtx.clearRect(0, 0, w, h);
+
       if (theme.dots !== "off") {
         const accentRgb = hexToRgb(theme.accent);
-        const glowBlur = Math.max(0, 8 * theme.glow);
-        for (const p of particles) {
-          p.x += p.vx;
-          p.y += p.vy;
-          if (p.y < -10) { p.y = window.innerHeight + 10; p.x = Math.random() * window.innerWidth; }
-          if (p.x < -10) p.x = window.innerWidth + 10;
-          if (p.x > window.innerWidth + 10) p.x = -10;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxLinkDist = 115;
 
-          const fill = theme.dots === "mix" ? `rgba(${hexToRgb(p.color)}, ${p.alpha})` : `rgba(${accentRgb}, ${p.alpha})`;
+        bgPulse *= 0.94;
+        const glowBoost = (8 + bgPulse * 14) * theme.glow;
+
+        // Move particles
+        for (const p of particles) {
+          if (theme.move === "orbit") {
+            p.angle += p.orbitSpeed * (1 + bgPulse * 1.4);
+            const targetX = cx + Math.cos(p.angle) * p.orbitR;
+            const targetY = cy + Math.sin(p.angle) * p.orbitR;
+            p.x += (targetX - p.x) * 0.04 + p.vx;
+            p.y += (targetY - p.y) * 0.04 + p.vy;
+          } else if (theme.move === "rain") {
+            p.x += p.vx;
+            p.y += Math.abs(p.vy) * 0.85 + 0.6;
+            if (p.y > h + 12) { p.y = -12; p.x = Math.random() * w; }
+          } else {
+            p.x += p.vx;
+            p.y += p.vy - 0.15;
+            if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+          }
+
+          // Pointer repulsion
+          if (pointer.active) {
+            const dx = p.x - pointer.x;
+            const dy = p.y - pointer.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 1) {
+              const force = (110 - dist) / 110;
+              p.vx += (dx / dist) * force * 0.45;
+              p.vy += (dy / dist) * force * 0.45;
+            }
+          }
+
+          // Dampen impulses
+          p.vx *= 0.95;
+          p.vy = theme.move === "up" ? p.vy * 0.96 - 0.01 : p.vy * 0.95;
+
+          if (p.x < -12) p.x = w + 12;
+          if (p.x > w + 12) p.x = -12;
+        }
+
+        // Draw constellation lines
+        bgCtx.lineWidth = 1;
+        for (let i = 0; i < particles.length; i++) {
+          const a = particles[i];
+          for (let j = i + 1; j < particles.length; j++) {
+            const b = particles[j];
+            const dist = Math.hypot(a.x - b.x, a.y - b.y);
+            if (dist < maxLinkDist) {
+              const lineAlpha = (1 - dist / maxLinkDist) * (0.22 + bgPulse * 0.28);
+              bgCtx.strokeStyle = theme.dots === "mix"
+                ? `rgba(${hexToRgb(a.color)}, ${lineAlpha})`
+                : `rgba(${accentRgb}, ${lineAlpha})`;
+              bgCtx.beginPath();
+              bgCtx.moveTo(a.x, a.y);
+              bgCtx.lineTo(b.x, b.y);
+              bgCtx.stroke();
+            }
+          }
+        }
+
+        // Draw dots
+        for (const p of particles) {
+          const dotAlpha = Math.min(1, p.alpha + bgPulse * 0.35);
+          const col = theme.dots === "mix" ? p.color : theme.accent;
+          const rgb = theme.dots === "mix" ? hexToRgb(p.color) : accentRgb;
+
           bgCtx.save();
           bgCtx.beginPath();
-          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          bgCtx.fillStyle = fill;
-          if (glowBlur > 0) {
-            bgCtx.shadowColor = theme.dots === "mix" ? p.color : theme.accent;
-            bgCtx.shadowBlur = glowBlur;
+          bgCtx.arc(p.x, p.y, p.r * (1 + bgPulse * 0.28), 0, Math.PI * 2);
+          bgCtx.fillStyle = `rgba(${rgb}, ${dotAlpha})`;
+          if (glowBoost > 0.5) {
+            bgCtx.shadowColor = col;
+            bgCtx.shadowBlur = glowBoost;
           }
           bgCtx.fill();
           bgCtx.restore();
         }
       }
+
       requestAnimationFrame(stepParticles);
     }
 
@@ -890,6 +1086,10 @@
       }
       if (!changed) return;
 
+      if (merged2048.size > 0) {
+        triggerBgPulse(Math.min(1.6, 0.45 + merged2048.size * 0.28 + (gainSum >= 64 ? 0.5 : 0)));
+      }
+
       prev2048 = snap; s2048 += gainSum; addRandom2048();
 
       if (!won2048 && !keep2048 && b2048.some(r => r.includes(2048))) {
@@ -897,6 +1097,7 @@
         overlayTitle2048.textContent = "Победа! 2048";
         continueBtn2048.style.display = "inline-block";
         overlay2048.classList.add("show");
+        triggerBgPulse(2.0);
       } else if (!canMove2048()) {
         overlayTitle2048.textContent = "Игра окончена";
         continueBtn2048.style.display = "none";
@@ -1184,6 +1385,7 @@
 
       if (fullRows.length || fullCols.length) {
         bbClearing = true;
+        triggerBgPulse(Math.min(1.9, 0.75 + (fullRows.length + fullCols.length) * 0.35));
         const toClear = new Set();
         fullRows.forEach(r => { for (let c = 0; c < BB_SIZE; c++) toClear.add(`${r},${c}`); });
         fullCols.forEach(c => { for (let r = 0; r < BB_SIZE; r++) toClear.add(`${r},${c}`); });
@@ -1297,6 +1499,7 @@
         }
       }
       if (cleared) {
+        triggerBgPulse(Math.min(2.0, 0.7 + cleared * 0.35));
         const pts = [0, 100, 300, 500, 800][cleared] || cleared * 250;
         tScore += pts * tLevel;
         tLines += cleared;
@@ -1426,7 +1629,10 @@
     document.getElementById("tDrop").onclick = tHardDrop;
     document.getElementById("retryBtnTetris").onclick = newGameTetris;
 
-    /* ================= SHARED ================= */
+    /* ================= SHARED + SMOOTH TRANSITION ================= */
+    const viewsMap = { "2048": view2048, blast: viewBlast, tetris: viewTetris };
+    let switchTimer = null;
+
     function syncHeader() {
       tLevelEl.textContent = tLevel;
       tLinesEl.textContent = tLines;
@@ -1442,16 +1648,40 @@
       }
     }
 
-    function setMode(mode) {
+    function setMode(mode, instant = false) {
+      if (!viewsMap[mode]) return;
+      if (mode === currentMode && !instant) return;
+
+      const prevView = viewsMap[currentMode];
+      const nextView = viewsMap[mode];
       currentMode = mode;
       localStorage.setItem(STORAGE_MODE, mode);
       document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
-      view2048.classList.toggle("active", mode === "2048");
-      viewBlast.classList.toggle("active", mode === "blast");
-      viewTetris.classList.toggle("active", mode === "tetris");
-      if (mode === "tetris") { startTetrisTimer(); drawTetris(); }
-      else { stopTetrisTimer(); if (mode === "blast") renderBlast(null); else render2048(); }
       syncHeader();
+
+      if (switchTimer) clearTimeout(switchTimer);
+
+      if (instant) {
+        Object.values(viewsMap).forEach(v => v.classList.remove("mounted", "active"));
+        nextView.classList.add("mounted", "active");
+        if (mode === "tetris") { startTetrisTimer(); drawTetris(); }
+        else { stopTetrisTimer(); if (mode === "blast") renderBlast(null); else render2048(); }
+        return;
+      }
+
+      triggerBgPulse(0.45);
+      prevView.classList.remove("active");
+      switchTimer = setTimeout(() => {
+        Object.values(viewsMap).forEach(v => { if (v !== nextView) v.classList.remove("mounted", "active"); });
+        nextView.classList.add("mounted");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            nextView.classList.add("active");
+            if (mode === "tetris") { startTetrisTimer(); drawTetris(); }
+            else { stopTetrisTimer(); if (mode === "blast") renderBlast(null); else render2048(); }
+          });
+        });
+      }, 200);
     }
 
     document.querySelectorAll(".mode-btn").forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -1459,6 +1689,7 @@
       if (currentMode === "2048") newGame2048();
       else if (currentMode === "blast") newGameBlast();
       else newGameTetris();
+      triggerBgPulse(0.5);
     };
     undoBtn.onclick = () => {
       if (currentMode === "2048") {
@@ -1473,6 +1704,10 @@
     };
 
     document.addEventListener("keydown", e => {
+      if (["z", "Z", "я", "Я"].includes(e.key)) {
+        toggleZen();
+        return;
+      }
       if (currentMode === "2048") {
         const map = { ArrowLeft:"left", a:"left", A:"left", ArrowRight:"right", d:"right", D:"right", ArrowUp:"up", w:"up", W:"up", ArrowDown:"down", s:"down", S:"down" };
         if (map[e.key]) { e.preventDefault(); move2048(map[e.key]); }
@@ -1500,8 +1735,7 @@
     newGameBlast();
     newGameTetris();
     loadTheme();
-    setMode(currentMode);
+    setMode(currentMode, true);
   </script>
 </body>
 </html>
-
