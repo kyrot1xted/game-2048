@@ -44,6 +44,16 @@
       justify-content: center;
       align-items: flex-start;
       padding: 12px;
+      position: relative;
+    }
+
+    #bgParticles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .app {
@@ -53,6 +63,7 @@
       flex-direction: column;
       gap: 10px;
       position: relative;
+      z-index: 1;
     }
 
     .mode-switch {
@@ -156,7 +167,7 @@
       position: absolute;
       top: calc(100% + 8px);
       right: 0;
-      width: min(280px, 100%);
+      width: min(292px, 100%);
       background: rgba(16, 20, 36, 0.98);
       border: 1px solid rgba(var(--accent-rgb), 0.5);
       border-radius: 14px;
@@ -510,6 +521,8 @@
   </style>
 </head>
 <body>
+  <canvas id="bgParticles"></canvas>
+
   <div class="app">
     <div class="mode-switch">
       <button class="mode-btn active" data-mode="2048" type="button">2048</button>
@@ -538,12 +551,20 @@
 
       <div class="theme-menu" id="themeMenu">
         <div>
-          <div class="menu-section-title">Цвет сияния</div>
+          <div class="menu-section-title">Цвет сияния и точек</div>
           <div class="preset-grid" id="presetGrid"></div>
         </div>
         <div class="custom-color-row">
           <span>Свой цвет</span>
           <input type="color" id="customColor" value="#a855f7" />
+        </div>
+        <div>
+          <div class="menu-section-title">Цвет точек фона</div>
+          <div class="pill-row" id="dotsColorRow">
+            <button class="pill-btn active" data-dots="accent" type="button">В тон</button>
+            <button class="pill-btn" data-dots="rainbow" type="button">Микс</button>
+            <button class="pill-btn" data-dots="off" type="button">Выкл</button>
+          </div>
         </div>
         <div>
           <div class="menu-section-title">Интенсивность</div>
@@ -641,7 +662,7 @@
     }
 
     const STORAGE_MODE = "neon_arcade_mode_v5";
-    const STORAGE_THEME = "neon2048_theme_v2";
+    const STORAGE_THEME = "neon2048_theme_v3";
     const STORAGE_2048_STATE = "neon2048_state_v2";
     const STORAGE_2048_BEST = "neon2048_best_v2";
     const STORAGE_BLAST_BEST = "neon_blast_best_v1";
@@ -656,9 +677,11 @@
       { name: "Розовый", hex: "#ec4899" }
     ];
 
+    const MIX_COLORS = ["#a855f7", "#38bdf8", "#10b981", "#f59e0b", "#ef4444", "#ec4899"];
+
     const savedMode = localStorage.getItem(STORAGE_MODE);
     let currentMode = ["2048", "blast", "tetris"].includes(savedMode) ? savedMode : "2048";
-    let theme = { accent: "#a855f7", glow: 1, style: "colorful" };
+    let theme = { accent: "#a855f7", glow: 1, style: "colorful", dots: "accent" };
 
     const modeTitle = document.getElementById("modeTitle");
     const scoreEl = document.getElementById("score");
@@ -685,12 +708,17 @@
       customColor.value = theme.accent;
 
       document.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.hex.toLowerCase() === theme.accent.toLowerCase()));
+      document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.dots === theme.dots));
       document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.glow) === Number(theme.glow)));
       document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.classList.toggle("active", b.dataset.style === theme.style));
 
       render2048();
       renderBlast();
       drawTetris();
+    }
+
+    function saveTheme() {
+      localStorage.setItem(STORAGE_THEME, JSON.stringify(theme));
     }
 
     function loadTheme() {
@@ -707,16 +735,67 @@
       btn.className = "preset-btn";
       btn.dataset.hex = p.hex;
       btn.innerHTML = `<span class="dot" style="background:${p.hex}"></span>${p.name}`;
-      btn.onclick = () => { theme.accent = p.hex; localStorage.setItem(STORAGE_THEME, JSON.stringify(theme)); applyTheme(); };
+      btn.onclick = () => { theme.accent = p.hex; saveTheme(); applyTheme(); };
       presetGrid.appendChild(btn);
     });
 
-    customColor.addEventListener("input", e => { theme.accent = e.target.value; localStorage.setItem(STORAGE_THEME, JSON.stringify(theme)); applyTheme(); });
-    document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.onclick = () => { theme.glow = Number(b.dataset.glow); localStorage.setItem(STORAGE_THEME, JSON.stringify(theme)); applyTheme(); });
-    document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.onclick = () => { theme.style = b.dataset.style; localStorage.setItem(STORAGE_THEME, JSON.stringify(theme)); applyTheme(); });
+    customColor.addEventListener("input", e => { theme.accent = e.target.value; saveTheme(); applyTheme(); });
+    document.querySelectorAll("#dotsColorRow .pill-btn").forEach(b => b.onclick = () => { theme.dots = b.dataset.dots; saveTheme(); applyTheme(); });
+    document.querySelectorAll("#glowRow .pill-btn").forEach(b => b.onclick = () => { theme.glow = Number(b.dataset.glow); saveTheme(); applyTheme(); });
+    document.querySelectorAll("#styleRow .pill-btn").forEach(b => b.onclick = () => { theme.style = b.dataset.style; saveTheme(); applyTheme(); });
     document.getElementById("colorBtn").onclick = e => { e.stopPropagation(); themeMenu.classList.toggle("open"); };
     themeMenu.onclick = e => e.stopPropagation();
     document.addEventListener("click", () => themeMenu.classList.remove("open"));
+
+    /* ================= BACKGROUND PARTICLES ================= */
+    const bgCanvas = document.getElementById("bgParticles");
+    const bgCtx = bgCanvas.getContext("2d");
+    let particles = [];
+
+    function resizeParticles() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bgCanvas.width = Math.floor(window.innerWidth * dpr);
+      bgCanvas.height = Math.floor(window.innerHeight * dpr);
+      bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(70, Math.max(28, Math.floor((window.innerWidth * window.innerHeight) / 22000)));
+      particles = Array.from({ length: count }, (_, i) => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1.2 + Math.random() * 2.4,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: -0.22 - Math.random() * 0.48,
+        alpha: 0.25 + Math.random() * 0.55,
+        color: MIX_COLORS[i % MIX_COLORS.length]
+      }));
+    }
+
+    function stepParticles() {
+      bgCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (theme.dots !== "off") {
+        const accentRgb = hexToRgb(theme.accent);
+        const glowBlur = Math.max(0, 8 * theme.glow);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) { p.y = window.innerHeight + 10; p.x = Math.random() * window.innerWidth; }
+          if (p.x < -10) p.x = window.innerWidth + 10;
+          if (p.x > window.innerWidth + 10) p.x = -10;
+
+          const fill = theme.dots === "mix" ? `rgba(${hexToRgb(p.color)}, ${p.alpha})` : `rgba(${accentRgb}, ${p.alpha})`;
+          bgCtx.save();
+          bgCtx.beginPath();
+          bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          bgCtx.fillStyle = fill;
+          if (glowBlur > 0) {
+            bgCtx.shadowColor = theme.dots === "mix" ? p.color : theme.accent;
+            bgCtx.shadowBlur = glowBlur;
+          }
+          bgCtx.fill();
+          bgCtx.restore();
+        }
+      }
+      requestAnimationFrame(stepParticles);
+    }
 
     /* ================= 2048 ================= */
     const SIZE = 4;
@@ -1412,7 +1491,10 @@
       }
     });
 
-    window.addEventListener("resize", () => { render2048(); drawTetris(); });
+    window.addEventListener("resize", () => { render2048(); drawTetris(); resizeParticles(); });
+
+    resizeParticles();
+    stepParticles();
 
     if (!load2048()) { b2048 = empty2048(); addRandom2048(); addRandom2048(); save2048(); }
     newGameBlast();
