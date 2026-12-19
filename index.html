@@ -219,7 +219,7 @@
       cursor: not-allowed;
     }
 
-    /* Settings Modal (centered, never blocks gameplay) */
+    /* Settings Modal */
     .settings-backdrop {
       position: fixed;
       inset: 0;
@@ -490,8 +490,23 @@
     }
 
     .bb-cell.preview {
-      opacity: 0.45;
-      border: 1px dashed rgba(255, 255, 255, 0.65);
+      opacity: 0.52;
+      border: 1px dashed rgba(255, 255, 255, 0.72);
+    }
+
+    .bb-cell.will-clear {
+      opacity: 1 !important;
+      border: 1px solid #fff !important;
+      filter: brightness(1.38);
+      box-shadow:
+        0 0 calc(12px * var(--glow-mult)) rgba(255, 255, 255, 0.85),
+        0 0 calc(20px * var(--glow-mult)) rgba(var(--accent-rgb), 0.95) !important;
+      animation: clearPulse 0.55s ease-in-out infinite alternate;
+    }
+
+    @keyframes clearPulse {
+      0% { transform: scale(0.96); }
+      100% { transform: scale(1.03); }
     }
 
     .bb-cell.dissolve {
@@ -706,7 +721,7 @@
           </div>
         </div>
         <div class="bb-tray" id="bbTray"></div>
-        <div class="hint">Перетащи фигуру на поле — ряды быстро растворяются</div>
+        <div class="hint">Готовые ряды и столбцы подсвечиваются при наведении</div>
       </div>
 
       <!-- TETRIS -->
@@ -1313,8 +1328,33 @@
       return false;
     }
 
+    function getCompletedLinesAfterPreview(preview) {
+      const temp = bbBoard.map(row => row.slice());
+      const { matrix, color, r0, c0 } = preview;
+      for (let r = 0; r < matrix.length; r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          if (matrix[r][c]) temp[r0 + r][c0 + c] = color;
+        }
+      }
+      const rows = new Set();
+      const cols = new Set();
+      for (let r = 0; r < BB_SIZE; r++) {
+        if (temp[r].every(Boolean)) rows.add(r);
+      }
+      for (let c = 0; c < BB_SIZE; c++) {
+        let full = true;
+        for (let r = 0; r < BB_SIZE; r++) {
+          if (!temp[r][c]) { full = false; break; }
+        }
+        if (full) cols.add(c);
+      }
+      return { rows, cols };
+    }
+
     function renderBlast(preview = null) {
       const glow = theme.glow;
+      const completed = preview ? getCompletedLinesAfterPreview(preview) : { rows: new Set(), cols: new Set() };
+
       for (let r = 0; r < BB_SIZE; r++) {
         for (let c = 0; c < BB_SIZE; c++) {
           const el = bbCells[r * BB_SIZE + c];
@@ -1329,6 +1369,10 @@
             el.style.background = "";
             el.style.boxShadow = "";
           }
+          if (completed.rows.has(r) || completed.cols.has(c)) {
+            el.classList.add("will-clear");
+            if (!color) el.style.background = `rgba(var(--accent-rgb), 0.35)`;
+          }
         }
       }
 
@@ -1337,10 +1381,14 @@
         for (let r = 0; r < matrix.length; r++) {
           for (let c = 0; c < matrix[r].length; c++) {
             if (!matrix[r][c]) continue;
-            const el = bbCells[(r0 + r) * BB_SIZE + (c0 + c)];
+            const nr = r0 + r, nc = c0 + c;
+            const el = bbCells[nr * BB_SIZE + nc];
             if (el) {
               el.classList.add("preview");
               el.style.background = color;
+              if (completed.rows.has(nr) || completed.cols.has(nc)) {
+                el.classList.add("will-clear");
+              }
             }
           }
         }
